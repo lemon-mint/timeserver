@@ -41,7 +41,7 @@
     wallPerfDelta: Date.now() - performance.now(),
     // WASM status
     wasmReady: false,
-    wasmVersion: 'Go WASM',
+    wasmVersion: 'WebAssembly',
     wasmShaActual: '',
     wasmShaExpected: '',
     wasmVerified: null,
@@ -117,7 +117,7 @@
       await navigator.clipboard.writeText(text);
       showToast(label ? `Copied ${label}` : 'Copied to clipboard');
     } catch {
-      showToast('Clipboard unavailable');
+      showToast('Clipboard is not available in this browser');
     }
   }
 
@@ -183,30 +183,30 @@
   }
 
   function updateEngineBadge() {
-    const shortSha = state.wasmShaActual ? state.wasmShaActual.slice(0, 12) : '';
+    const shortSha = state.wasmShaActual ? state.wasmShaActual.slice(0, 10) : '';
     if (state.wasmReady) {
       const mark = state.wasmVerified === true ? 'verified' : state.wasmVerified === false ? 'mismatch' : 'unverified';
       els.metricEngine.textContent = shortSha
-        ? `${state.wasmVersion} · ${shortSha} (${mark})`
-        : `${state.wasmVersion} (${mark})`;
+        ? `WebAssembly (${mark}) · ${shortSha}`
+        : `WebAssembly (${mark})`;
     } else if (state.wasmVerified === false) {
-      els.metricEngine.textContent = 'JS fallback (SHA-256 mismatch)';
+      els.metricEngine.textContent = 'JavaScript fallback (checksum mismatch)';
     } else {
-      els.metricEngine.textContent = 'JS Marzullo Fallback';
+      els.metricEngine.textContent = 'JavaScript fallback';
     }
 
     if (els.wasmShaFull) {
       if (state.wasmShaActual) {
         const badge = state.wasmVerified === true
-          ? 'MATCHES /wasm.sha256'
+          ? 'verified against /wasm.sha256'
           : state.wasmVerified === false
-            ? 'MISMATCH vs /wasm.sha256 — execution refused'
-            : '/wasm.sha256 unavailable';
-        els.wasmShaFull.textContent = `${state.wasmShaActual}  [${badge}]`;
+            ? 'checksum mismatch with /wasm.sha256, skipped'
+            : '/wasm.sha256 not available';
+        els.wasmShaFull.textContent = `${state.wasmShaActual} (${badge})`;
       } else {
         els.wasmShaFull.textContent = state.wasmError
-          ? `WASM binary unavailable: ${state.wasmError} (running JS fallback)`
-          : 'WASM binary unavailable (running JS fallback)';
+          ? `Local WASM module unavailable (${state.wasmError}), using JavaScript fallback`
+          : 'Local WASM module unavailable, using JavaScript fallback';
       }
     }
   }
@@ -239,7 +239,7 @@
             state.wasmError = 'SHA-256 digest mismatch';
             state.wasmReady = false;
             updateEngineBadge();
-            showToast('WASM SHA-256 mismatch — using JS fallback');
+            showToast('Module checksum mismatch, using JavaScript fallback');
             return false;
           }
         }
@@ -282,16 +282,7 @@
       const ready = await readyPromise;
       if (ready && window.gstimeWasm) {
         state.wasmReady = true;
-        if (typeof window.gstimeWasm.info === 'function') {
-          try {
-            const info = window.gstimeWasm.info();
-            if (info && typeof info.goVersion === 'string' && info.goVersion.trim()) {
-              state.wasmVersion = `${info.goVersion.trim().replace(/^go/i, 'Go ')} WASM`;
-            }
-          } catch {
-            // Keep default version label
-          }
-        }
+        state.wasmVersion = 'WebAssembly';
       }
     } catch (err) {
       state.wasmReady = false;
@@ -525,7 +516,7 @@
     state.syncing = true;
     els.html.setAttribute('data-state', 'syncing');
     if (els.resyncBtn) els.resyncBtn.classList.add('is-busy');
-    if (els.metricStatus) els.metricStatus.textContent = 'SYNCING';
+    if (els.metricStatus) els.metricStatus.textContent = 'Syncing';
 
     const rawSamples = [];
     let latestServer = null;
@@ -686,13 +677,24 @@
     return `${sign}${ms.toFixed(2)} ms`;
   }
 
+  function formatStatusLabel(status) {
+    const labels = {
+      SYNCING: 'Syncing',
+      SYNCED: 'Synced',
+      HOLDOVER: 'Holdover',
+      DESYNC: 'Out of sync',
+      UNANCHORED: 'Waiting for lock'
+    };
+    return labels[status] || status;
+  }
+
   function updateAssuranceMetrics(status) {
-    els.metricStatus.textContent = status;
+    els.metricStatus.textContent = formatStatusLabel(status);
     els.metricOffset.textContent = formatSignedMs(state.offsetMs);
     const bounds = getEndToEndBoundsNs();
     if (!bounds.anchored) {
-      els.metricUncertainty.textContent = 'Unanchored (∞)';
-      els.metricWidth.textContent = 'Unanchored (∞)';
+      els.metricUncertainty.textContent = 'Not locked';
+      els.metricWidth.textContent = 'Not locked';
     } else {
       els.metricUncertainty.textContent = `±${bounds.totalErrMs.toFixed(2)} ms`;
       els.metricWidth.textContent = `${(bounds.totalErrMs * 2).toFixed(2)} ms`;
@@ -702,7 +704,7 @@
   function updateServerTelemetry() {
     const s = state.server;
     if (!s) {
-      els.metaDomains.textContent = 'Direct /tt mode (no /api/v1/gstime)';
+      els.metaDomains.textContent = 'Direct /tt mode (summary endpoint off)';
       els.metaBudget.textContent = '--';
       els.metaLeap.textContent = 'GSTL1';
       els.metaConfig.textContent = '--';
@@ -718,18 +720,79 @@
         if (Boolean(s.sources[i].nts)) nts++;
         else ntp++;
       }
-      els.metaDomains.textContent = `${s.sources.length} total (${nts} NTS-KE · ${ntp} NTPv4)`;
+      els.metaDomains.textContent = `${s.sources.length} sources (${nts} NTS, ${ntp} NTP)`;
     } else {
-      els.metaDomains.textContent = 'Configured upstream pool';
+      els.metaDomains.textContent = 'Upstream time pool';
     }
 
     const elig = s.eligibleDomains !== null ? s.eligibleDomains : '--';
     const budget = s.faultBudget !== null ? `F = ${s.faultBudget}` : 'F = --';
-    els.metaBudget.textContent = `${elig} eligible · ${budget}`;
+    els.metaBudget.textContent = `${elig} active (${budget})`;
     els.metaLeap.textContent = String(s.leapHistoryId || 'GSTL1');
     els.metaConfig.textContent = String(s.configId || '--');
     els.metaEpoch.textContent = String(s.epochId || '--');
     els.metaGens.textContent = `${s.assuranceGen} / ${s.mappingGen}`;
+  }
+  /* ------------------------------------------------------------------------
+     Transcendental Geometry: G2 Superellipse Corners & Optical Curves
+     ------------------------------------------------------------------------ */
+  let squircleObserver = null;
+
+  function buildSuperellipseRectPathAt(x, y, w, h, r, n = 4.8, segs = 10) {
+    if (w <= 0 || h <= 0) return '';
+    const rr = Math.min(Math.max(0, r), w / 2, h / 2);
+    if (rr < 0.5) {
+      return `M${x.toFixed(2)} ${y.toFixed(2)}H${(x + w).toFixed(2)}V${(y + h).toFixed(2)}H${x.toFixed(2)}Z`;
+    }
+    const exp = 2 / n;
+    const pts = [];
+    const pushArc = (cx, cy, sx, sy, startA, endA) => {
+      for (let i = 0; i <= segs; i++) {
+        const t = startA + ((endA - startA) * i) / segs;
+        const ct = Math.cos(t);
+        const st = Math.sin(t);
+        const px = cx + sx * rr * Math.pow(Math.abs(ct), exp);
+        const py = cy + sy * rr * Math.pow(Math.abs(st), exp);
+        pts.push(`${px.toFixed(2)} ${py.toFixed(2)}`);
+      }
+    };
+    // Top-right, bottom-right, bottom-left, top-left quadrants
+    pushArc(x + w - rr, y + rr, 1, -1, Math.PI / 2, 0);
+    pushArc(x + w - rr, y + h - rr, 1, 1, 0, Math.PI / 2);
+    pushArc(x + rr, y + h - rr, -1, 1, Math.PI / 2, 0);
+    pushArc(x + rr, y + rr, -1, -1, 0, Math.PI / 2);
+    return `M${pts[0]}L${pts.slice(1).join('L')}Z`;
+  }
+
+  function applySquircleClip(el) {
+    const rect = el.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w < 2 || h < 2) return;
+    const cs = window.getComputedStyle(el);
+    const rawRadius = parseFloat(cs.borderTopLeftRadius) || 0;
+    const isPill = rawRadius >= Math.min(w, h) / 2;
+    const r = isPill ? Math.min(w, h) / 2 : Math.min(rawRadius * 1.24, w / 2, h / 2);
+    const d = buildSuperellipseRectPathAt(0, 0, w, h, r, 4.8, 10);
+    if (d) el.style.clipPath = `path("${d}")`;
+  }
+
+  function observeSquircle(el) {
+    if (!el || typeof window.ResizeObserver !== 'function') return;
+    if (!squircleObserver) {
+      squircleObserver = new window.ResizeObserver((entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          applySquircleClip(entries[i].target);
+        }
+      });
+    }
+    squircleObserver.observe(el);
+    applySquircleClip(el);
+  }
+
+  function initSquircleSurfaces() {
+    const targets = document.querySelectorAll('.clock-stage, .surface, .world-tile, .eval-pane, .primary-pill');
+    targets.forEach((el) => observeSquircle(el));
   }
 
   /* ------------------------------------------------------------------------
@@ -754,17 +817,17 @@
       els.envEstimate.textContent = b.estimate.toString();
       els.envLatest.textContent = b.latest.toString();
     } else {
-      els.envEarliest.textContent = 'Unanchored (∞)';
-      els.envEstimate.textContent = b.estimate !== null ? b.estimate.toString() : 'Unanchored (∞)';
-      els.envLatest.textContent = 'Unanchored (∞)';
+      els.envEarliest.textContent = 'Not locked';
+      els.envEstimate.textContent = b.estimate !== null ? b.estimate.toString() : 'Not locked';
+      els.envLatest.textContent = 'Not locked';
     }
-    els.envWatermark.textContent = b.watermark !== null ? b.watermark.toString() : 'Unavailable';
+    els.envWatermark.textContent = b.watermark !== null ? b.watermark.toString() : 'Not available';
 
     if (els.legendClientErr) {
       els.legendClientErr.textContent = `±${b.clientErrMs.toFixed(2)} ms`;
     }
     if (els.legendServerErr) {
-      els.legendServerErr.textContent = b.anchored ? `±${b.serverErrMs.toFixed(2)} ms` : 'Unanchored (∞)';
+      els.legendServerErr.textContent = b.anchored ? `±${b.serverErrMs.toFixed(2)} ms` : 'Not locked';
     }
 
     const svg = els.envelopeSvg;
@@ -779,7 +842,7 @@
       svg.appendChild(svgEl('line', { x1: 56, y1: 102, x2: 824, y2: 102, stroke: track, 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
       svg.appendChild(svgEl('text', {
         x: 440, y: 88, fill: 'var(--svg-red)', 'font-size': 13, 'font-weight': 500, 'text-anchor': 'middle'
-      }, 'Unanchored (∞) — awaiting upstream fault-domain quorum'));
+      }, 'Waiting for enough upstream time sources to lock on'));
       return;
     }
 
@@ -790,35 +853,62 @@
 
     const xOf = (deltaMs) => midX + (deltaMs / maxSpanMs) * (width / 2);
 
-    // Axis baseline
-    svg.appendChild(svgEl('line', { x1: padX, y1: 112, x2: padX + width, y2: 112, stroke: track, 'stroke-width': 2 }));
+    // Super-Gaussian optical intensity profile I(t) = exp(-0.5 * |(t - mu) / sigma|^2.4)
+    const defs = svgEl('defs');
+    const gaussGrad = svgEl('linearGradient', { id: 'env-gauss-fill', x1: '0', y1: '0', x2: '0', y2: '1' });
+    gaussGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': isDark ? '#98A0FF' : '#8F96FF', 'stop-opacity': isDark ? '0.34' : '0.26' }));
+    gaussGrad.appendChild(svgEl('stop', { offset: '60%', 'stop-color': isDark ? '#6DA6FF' : '#C7D4FF', 'stop-opacity': isDark ? '0.16' : '0.14' }));
+    gaussGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': isDark ? '#6DA6FF' : '#F8C8EB', 'stop-opacity': '0' }));
+    defs.appendChild(gaussGrad);
+    svg.appendChild(defs);
 
-    // Client + Server combined end-to-end envelope
+    const baseY = 112;
+    const peakH = 66;
+    const sigma = Math.max(b.totalErrMs * 0.56, 0.08);
+    const gaussPts = [];
+    const gaussSteps = 72;
+    for (let i = 0; i <= gaussSteps; i++) {
+      const u = i / gaussSteps;
+      const deltaMs = -maxSpanMs + u * (maxSpanMs * 2);
+      const intensity = Math.exp(-0.5 * Math.pow(Math.abs(deltaMs / sigma), 2.4));
+      const gx = xOf(deltaMs);
+      const gy = baseY - peakH * intensity;
+      gaussPts.push(`${gx.toFixed(2)} ${gy.toFixed(2)}`);
+    }
+    const gaussStrokeD = `M${gaussPts[0]}L${gaussPts.slice(1).join('L')}`;
+    const gaussFillD = `${gaussStrokeD}L${(padX + width).toFixed(2)} ${baseY}L${padX.toFixed(2)} ${baseY}Z`;
+    svg.appendChild(svgEl('path', { d: gaussFillD, fill: 'url(#env-gauss-fill)' }));
+    svg.appendChild(svgEl('path', {
+      d: gaussStrokeD,
+      fill: 'none',
+      stroke: isDark ? 'rgba(152, 160, 255, 0.72)' : 'rgba(123, 108, 255, 0.56)',
+      'stroke-width': 1.75,
+      'stroke-linecap': 'round'
+    }));
+
+    // Axis baseline
+    svg.appendChild(svgEl('line', { x1: padX, y1: baseY, x2: padX + width, y2: baseY, stroke: track, 'stroke-width': 2 }));
+
+    // Client + Server combined end-to-end envelope (G2 superellipse-capped bar)
     const totalLeft = xOf(-b.totalErrMs);
     const totalRight = xOf(b.totalErrMs);
-    svg.appendChild(svgEl('rect', {
-      x: totalLeft,
-      y: 78,
-      width: Math.max(4, totalRight - totalLeft),
-      height: 30,
-      rx: 15,
-      fill: 'rgba(0, 194, 255, 0.22)',
-      stroke: '#00C2FF',
+    const totalW = Math.max(8, totalRight - totalLeft);
+    svg.appendChild(svgEl('path', {
+      d: buildSuperellipseRectPathAt(totalLeft, 78, totalW, 30, 15, 4.8, 10),
+      fill: 'rgba(56, 212, 255, 0.20)',
+      stroke: '#38D4FF',
       'stroke-width': 1.5
     }));
 
-    // Inner server assurance envelope
+    // Inner server assurance envelope (G2 superellipse-capped bar)
     const srvHalf = Math.min(b.serverErrMs, b.totalErrMs);
     const srvLeft = xOf(-srvHalf);
     const srvRight = xOf(srvHalf);
-    svg.appendChild(svgEl('rect', {
-      x: srvLeft,
-      y: 84,
-      width: Math.max(4, srvRight - srvLeft),
-      height: 18,
-      rx: 9,
-      fill: 'rgba(108, 140, 255, 0.36)',
-      stroke: '#6C8CFF',
+    const srvW = Math.max(6, srvRight - srvLeft);
+    svg.appendChild(svgEl('path', {
+      d: buildSuperellipseRectPathAt(srvLeft, 84, srvW, 18, 9, 4.8, 10),
+      fill: 'rgba(143, 150, 255, 0.36)',
+      stroke: '#8F96FF',
       'stroke-width': 1.5
     }));
 
@@ -832,7 +922,7 @@
       }));
       svg.appendChild(svgEl('text', {
         x: wmX, y: 36, fill: 'var(--svg-violet)', 'font-size': 12, 'font-weight': 500, 'text-anchor': 'middle'
-      }, 'Past Watermark'));
+      }, 'Safe past mark'));
     }
 
     // Estimate center marker
@@ -852,7 +942,7 @@
 
     svg.appendChild(svgEl('text', {
       x: midX, y: 146, fill: ink, 'font-size': 12, 'font-weight': 500, 'text-anchor': 'middle'
-    }, 'Estimate (t)'));
+    }, 'Current time'));
 
     svg.appendChild(svgEl('line', { x1: totalRight, y1: 112, x2: totalRight, y2: 130, stroke: muted, 'stroke-width': 1 }));
     svg.appendChild(svgEl('text', {
@@ -873,13 +963,13 @@
     if (!samples.length) {
       svg.appendChild(svgEl('text', {
         x: 320, y: 120, fill: muted, 'font-size': 13, 'text-anchor': 'middle'
-      }, 'No client samples collected yet'));
+      }, 'Collecting sync samples...'));
       els.marzulloSummary.textContent = '0 samples';
       return;
     }
 
     const inliers = state.inlierMask.filter(Boolean).length;
-    els.marzulloSummary.textContent = `${inliers}/${samples.length} inliers · avg RTT ${state.rttMs.toFixed(1)} ms`;
+    els.marzulloSummary.textContent = `${inliers} of ${samples.length} kept · avg ping ${state.rttMs.toFixed(1)} ms`;
 
     let minVal = Infinity;
     let maxVal = -Infinity;
@@ -915,7 +1005,7 @@
       stroke: 'var(--svg-blue)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
     }));
     svg.appendChild(svgEl('text', {
-      x: cx, y: 12, fill: 'var(--svg-blue)', 'font-size': 11, 'font-weight': 500, 'text-anchor': 'middle', 'font-family': 'Roboto Mono, monospace'
+      x: cx, y: 12, fill: 'var(--svg-blue)', 'font-size': 11, 'font-weight': 500, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace'
     }, `${state.offsetMs.toFixed(2)} ms`));
 
     // Plot each sample interval
@@ -927,7 +1017,7 @@
       const color = ok ? 'var(--svg-emerald)' : 'var(--svg-red)';
 
       svg.appendChild(svgEl('text', {
-        x: 12, y: y + 4, fill: muted, 'font-size': 11, 'font-family': 'Roboto Mono, monospace'
+        x: 12, y: y + 4, fill: muted, 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace'
       }, `#${i + 1}`));
 
       const x1 = xOf(s.low);
@@ -943,8 +1033,8 @@
 
     // Bottom axis
     svg.appendChild(svgEl('line', { x1: padL, y1: 210, x2: 640 - padR, y2: 210, stroke: track, 'stroke-width': 1 }));
-    svg.appendChild(svgEl('text', { x: padL, y: 228, fill: muted, 'font-size': 11, 'font-family': 'Roboto Mono, monospace' }, `${domMin.toFixed(1)} ms`));
-    svg.appendChild(svgEl('text', { x: 640 - padR, y: 228, fill: muted, 'font-size': 11, 'text-anchor': 'end', 'font-family': 'Roboto Mono, monospace' }, `${domMax.toFixed(1)} ms`));
+    svg.appendChild(svgEl('text', { x: padL, y: 228, fill: muted, 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace' }, `${domMin.toFixed(1)} ms`));
+    svg.appendChild(svgEl('text', { x: 640 - padR, y: 228, fill: muted, 'font-size': 11, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono, monospace' }, `${domMax.toFixed(1)} ms`));
   }
 
   /* ------------------------------------------------------------------------
@@ -959,9 +1049,9 @@
 
   function formatDecisionLabel(decision) {
     const tone = decisionTone(decision);
-    if (tone === 'yes') return 'CertainYes';
-    if (tone === 'no') return 'CertainNo';
-    return 'Unknown';
+    if (tone === 'yes') return 'Yes (certain)';
+    if (tone === 'no') return 'No (certain)';
+    return 'Too close to call';
   }
 
   function evalLocalCausality(predicate, targetNs, bounds) {
@@ -990,7 +1080,7 @@
           if (decision) {
             return {
               decision,
-              engine: 'Go WASM'
+              engine: 'WebAssembly'
             };
           }
         }
@@ -1000,7 +1090,7 @@
     }
 
     if (!bounds.anchored) {
-      return { decision: 'Unknown', engine: 'JS fallback' };
+      return { decision: 'Unknown', engine: 'JavaScript' };
     }
 
     // Strict GSTimeAssure tri-state interval semantics:
@@ -1014,31 +1104,40 @@
       if (bounds.latest < targetNs) decision = 'CertainYes';
       else if (bounds.earliest >= targetNs) decision = 'CertainNo';
     }
-    return { decision, engine: 'JS fallback' };
+    return { decision, engine: 'JavaScript' };
+  }
+
+  function igniteEvalPanes() {
+    const panes = document.querySelectorAll('.eval-pane');
+    panes.forEach((pane) => {
+      pane.classList.remove('is-ignited');
+      void pane.offsetWidth;
+      pane.classList.add('is-ignited');
+    });
   }
 
   async function evaluateCausality() {
     const raw = (els.assureInput.value || '').trim();
     const targetNs = toBigIntOrNull(raw);
     if (targetNs === null) {
-      showToast('Enter a valid integer GST Instant (ns)');
+      showToast('Please enter a whole number timestamp in nanoseconds');
       return;
     }
 
     const pred = state.predicate;
     const bounds = getEndToEndBoundsNs();
 
-    // 1. Client Go WASM evaluation
+    // 1. Local browser evaluation
     const localRes = evalLocalCausality(pred, targetNs, bounds);
     const localLabel = formatDecisionLabel(localRes.decision);
     els.wasmDecision.textContent = localLabel;
     els.wasmDecision.setAttribute('data-decision', decisionTone(localLabel));
     els.wasmBounds.textContent = bounds.anchored
-      ? `${localRes.engine} · [${bounds.earliest.toString()}, ${bounds.latest.toString()}]`
-      : `${localRes.engine} · Unanchored (∞)`;
+      ? `${localRes.engine} window: [${bounds.earliest.toString()}, ${bounds.latest.toString()}]`
+      : `${localRes.engine} · Not locked`;
 
     // 2. Server /api/v1/assure/{after|before}
-    els.serverDecision.textContent = 'Querying…';
+    els.serverDecision.textContent = 'Checking...';
     els.serverDecision.setAttribute('data-decision', 'idle');
     try {
       const url = `/api/v1/assure/${pred}?ts=${encodeURIComponent(targetNs.toString())}`;
@@ -1049,14 +1148,16 @@
       const label = formatDecisionLabel(rawDecision);
       const boundsText = data.hasInterval && data.intervalEarliestNs && data.intervalLatestNs
         ? `[${data.intervalEarliestNs}, ${data.intervalLatestNs}]`
-        : 'Unanchored (∞)';
+        : 'Not locked';
       els.serverDecision.textContent = label;
       els.serverDecision.setAttribute('data-decision', decisionTone(label));
-      els.serverBounds.textContent = `Server ${boundsText}`;
+      els.serverBounds.textContent = `Server window: ${boundsText}`;
     } catch (err) {
       els.serverDecision.textContent = 'Unavailable';
       els.serverDecision.setAttribute('data-decision', 'unknown');
-      els.serverBounds.textContent = `Endpoint /api/v1/assure/${pred} unreachable (${err.message})`;
+      els.serverBounds.textContent = `Could not reach /api/v1/assure/${pred} (${err.message})`;
+    } finally {
+      igniteEvalPanes();
     }
   }
 
@@ -1068,6 +1169,8 @@
     const frag = document.createDocumentFragment();
     for (let i = 0; i < WORLD_ZONES.length; i++) {
       const z = WORLD_ZONES[i];
+      const wrap = document.createElement('div');
+      wrap.className = 'world-tile-wrap';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'world-tile';
@@ -1085,7 +1188,8 @@
         const ts = formatRFC3339InZone(new Date(getNowMs()), z.zone);
         copyText(ts, `${z.city} RFC 3339`);
       });
-      frag.appendChild(btn);
+      wrap.appendChild(btn);
+      frag.appendChild(wrap);
     }
     els.worldGrid.replaceChildren(frag);
   }
@@ -1167,7 +1271,7 @@
     // Update world clocks at ~10fps
     if (nowPerf - state.lastWorldPaint >= 100) {
       state.lastWorldPaint = nowPerf;
-      const tiles = els.worldGrid.children;
+      const tiles = els.worldGrid.querySelectorAll('.world-tile');
       for (let i = 0; i < tiles.length; i++) {
         const tile = tiles[i];
         const zp = getZoneParts(date, tile.dataset.zone, state.hour12);
@@ -1192,9 +1296,9 @@
         els.envEstimate.textContent = b.estimate.toString();
         els.envLatest.textContent = b.latest.toString();
       } else {
-        els.envEarliest.textContent = 'Unanchored (∞)';
-        els.envEstimate.textContent = b.estimate !== null ? b.estimate.toString() : 'Unanchored (∞)';
-        els.envLatest.textContent = 'Unanchored (∞)';
+        els.envEarliest.textContent = 'Not locked';
+        els.envEstimate.textContent = b.estimate !== null ? b.estimate.toString() : 'Not locked';
+        els.envLatest.textContent = 'Not locked';
       }
     }
 
@@ -1234,7 +1338,7 @@
         } else if (mode === 'unixns') {
           copyText(getEstimatedUnixNs().toString(), 'Unix ns');
         } else if (mode === 'gst') {
-          copyText(getEstimatedGstNs().toString(), 'GST Instant');
+          copyText(getEstimatedGstNs().toString(), 'GST timestamp');
         }
       });
     });
@@ -1249,7 +1353,7 @@
           b.setAttribute('aria-pressed', String(active));
         });
         if (els.serverDecision && els.serverDecision.getAttribute('data-decision') === 'idle' && els.serverBounds) {
-          els.serverBounds.textContent = `Run an evaluation to query /api/v1/assure/${state.predicate}`;
+          els.serverBounds.textContent = `Pick a preset or enter a timestamp to check with /api/v1/assure/${state.predicate}`;
         }
         if (els.assureInput.value.trim()) evaluateCausality();
       });
@@ -1283,6 +1387,7 @@
     initElements();
     initTheme();
     buildWorldGrid();
+    initSquircleSurfaces();
     bindEvents();
     updateCurlOrigin();
 

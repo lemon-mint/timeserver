@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>GSTime — Certified Network Time &amp; Causality</title>
+  <title>GSTime | Exact Network Time &amp; Event Ordering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
   <script>
     (function () {
       try {
@@ -27,34 +27,43 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#clock" aria-label="GSTime Home">
-        <svg class="brand-emblem" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <svg class="brand-emblem" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <defs>
-            <linearGradient id="gst-plane-a" x1="2" y1="4" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1A73E8"/>
-              <stop offset="100%" stop-color="#4285F4"/>
+            <linearGradient id="gst-plane-back" x1="2" y1="3" x2="18" y2="20" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1C75F6"/>
+              <stop offset="100%" stop-color="#8F96FF"/>
             </linearGradient>
-            <linearGradient id="gst-plane-b" x1="10" y1="6" x2="26" y2="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00C2FF"/>
-              <stop offset="100%" stop-color="#38BDF8"/>
+            <linearGradient id="gst-plane-mid" x1="7" y1="7" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#98A0FF"/>
+              <stop offset="55%" stop-color="#C7D4FF"/>
+              <stop offset="100%" stop-color="#F8C8EB"/>
             </linearGradient>
-            <linearGradient id="gst-spark" x1="9" y1="8" x2="19" y2="20" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#6C8CFF"/>
-              <stop offset="100%" stop-color="#7C5CFF"/>
+            <linearGradient id="gst-plane-front" x1="12" y1="11" x2="29" y2="28" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6DA6FF"/>
+              <stop offset="55%" stop-color="#38D4FF"/>
+              <stop offset="100%" stop-color="#A6C8FF"/>
             </linearGradient>
-            <clipPath id="gst-clip-a">
-              <rect x="3" y="4" width="15" height="15" rx="5.5"/>
+            <linearGradient id="gst-spark" x1="11" y1="10" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFE156"/>
+              <stop offset="52%" stop-color="#FFB3D9"/>
+              <stop offset="100%" stop-color="#8F96FF"/>
+            </linearGradient>
+            <clipPath id="gst-clip-mid">
+              <path d="M23.00 15.00L22.96 18.69L22.83 19.90L22.62 20.76L22.32 21.41L21.92 21.92L21.41 22.32L20.76 22.62L19.90 22.83L18.69 22.96L15.00 23.00L11.31 22.96L10.10 22.83L9.24 22.62L8.59 22.32L8.08 21.92L7.68 21.41L7.38 20.76L7.17 19.90L7.04 18.69L7.00 15.00L7.04 11.31L7.17 10.10L7.38 9.24L7.68 8.59L8.08 8.08L8.59 7.68L9.24 7.38L10.10 7.17L11.31 7.04L15.00 7.00L18.69 7.04L19.90 7.17L20.76 7.38L21.41 7.68L21.92 8.08L22.32 8.59L22.62 9.24L22.83 10.10L22.96 11.31Z"/>
             </clipPath>
           </defs>
-          <rect x="3" y="4" width="15" height="15" rx="5.5" fill="url(#gst-plane-a)" fill-opacity="0.92"/>
-          <rect x="10" y="9" width="15" height="15" rx="5.5" fill="url(#gst-plane-b)" fill-opacity="0.88"/>
-          <rect x="10" y="9" width="15" height="15" rx="5.5" fill="url(#gst-spark)" clip-path="url(#gst-clip-a)"/>
+          <path class="emblem-plane-back" d="M18.00 11.00L17.96 14.69L17.83 15.90L17.62 16.76L17.32 17.41L16.92 17.92L16.41 18.32L15.76 18.62L14.90 18.83L13.69 18.96L10.00 19.00L6.31 18.96L5.10 18.83L4.24 18.62L3.59 18.32L3.08 17.92L2.68 17.41L2.38 16.76L2.17 15.90L2.04 14.69L2.00 11.00L2.04 7.31L2.17 6.10L2.38 5.24L2.68 4.59L3.08 4.08L3.59 3.68L4.24 3.38L5.10 3.17L6.31 3.04L10.00 3.00L13.69 3.04L14.90 3.17L15.76 3.38L16.41 3.68L16.92 4.08L17.32 4.59L17.62 5.24L17.83 6.10L17.96 7.31Z" fill="url(#gst-plane-back)" fill-opacity="0.92"/>
+          <path class="emblem-plane-mid" d="M23.00 15.00L22.96 18.69L22.83 19.90L22.62 20.76L22.32 21.41L21.92 21.92L21.41 22.32L20.76 22.62L19.90 22.83L18.69 22.96L15.00 23.00L11.31 22.96L10.10 22.83L9.24 22.62L8.59 22.32L8.08 21.92L7.68 21.41L7.38 20.76L7.17 19.90L7.04 18.69L7.00 15.00L7.04 11.31L7.17 10.10L7.38 9.24L7.68 8.59L8.08 8.08L8.59 7.68L9.24 7.38L10.10 7.17L11.31 7.04L15.00 7.00L18.69 7.04L19.90 7.17L20.76 7.38L21.41 7.68L21.92 8.08L22.32 8.59L22.62 9.24L22.83 10.10L22.96 11.31Z" fill="url(#gst-plane-mid)" fill-opacity="0.82"/>
+          <path class="emblem-plane-front" d="M28.00 19.00L27.96 22.69L27.83 23.90L27.62 24.76L27.32 25.41L26.92 25.92L26.41 26.32L25.76 26.62L24.90 26.83L23.69 26.96L20.00 27.00L16.31 26.96L15.10 26.83L14.24 26.62L13.59 26.32L13.08 25.92L12.68 25.41L12.38 24.76L12.17 23.90L12.04 22.69L12.00 19.00L12.04 15.31L12.17 14.10L12.38 13.24L12.68 12.59L13.08 12.08L13.59 11.68L14.24 11.38L15.10 11.17L16.31 11.04L20.00 11.00L23.69 11.04L24.90 11.17L25.76 11.38L26.41 11.68L26.92 12.08L27.32 12.59L27.62 13.24L27.83 14.10L27.96 15.31Z" fill="url(#gst-plane-front)" fill-opacity="0.84"/>
+          <path class="emblem-plane-spark" d="M28.00 19.00L27.96 22.69L27.83 23.90L27.62 24.76L27.32 25.41L26.92 25.92L26.41 26.32L25.76 26.62L24.90 26.83L23.69 26.96L20.00 27.00L16.31 26.96L15.10 26.83L14.24 26.62L13.59 26.32L13.08 25.92L12.68 25.41L12.38 24.76L12.17 23.90L12.04 22.69L12.00 19.00L12.04 15.31L12.17 14.10L12.38 13.24L12.68 12.59L13.08 12.08L13.59 11.68L14.24 11.38L15.10 11.17L16.31 11.04L20.00 11.00L23.69 11.04L24.90 11.17L25.76 11.38L26.41 11.68L26.92 12.08L27.32 12.59L27.62 13.24L27.83 14.10L27.96 15.31Z" fill="url(#gst-spark)" fill-opacity="0.56" clip-path="url(#gst-clip-mid)"/>
+          <path class="emblem-plane-rim" d="M27.50 19.00L27.46 22.46L27.34 23.60L27.15 24.40L26.87 25.01L26.49 25.49L26.01 25.87L25.40 26.15L24.60 26.34L23.46 26.46L20.00 26.50L16.54 26.46L15.40 26.34L14.60 26.15L13.99 25.87L13.51 25.49L13.13 25.01L12.85 24.40L12.66 23.60L12.54 22.46L12.50 19.00L12.54 15.54L12.66 14.40L12.85 13.60L13.13 12.99L13.51 12.51L13.99 12.13L14.60 11.85L15.40 11.66L16.54 11.54L20.00 11.50L23.46 11.54L24.60 11.66L25.40 11.85L26.01 12.13L26.49 12.51L26.87 12.99L27.15 13.60L27.34 14.40L27.46 15.54Z" stroke="rgba(255,255,255,0.68)" stroke-width="1"/>
         </svg>
         <span class="brand-wordmark">GSTime</span>
       </a>
 
       <nav class="topnav" aria-label="Primary">
         <a href="#clock">Clock</a>
-        <a href="#assure">Assure</a>
+        <a href="#assure">Checks</a>
         <a href="#sources">Sources</a>
         <a href="#api">API</a>
       </nav>
@@ -65,7 +74,7 @@
           <button type="button" class="seg-btn" data-format="12" aria-pressed="false">12h</button>
         </div>
 
-        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch color theme" title="Switch light or dark theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4.5"/>
             <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
@@ -75,21 +84,43 @@
           </svg>
         </button>
 
-        <button type="button" id="resync-btn" class="primary-pill">
-          <svg class="resync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <path d="M21 3v6h-6"/>
-          </svg>
-          <span>Resync</span>
-        </button>
+        <span class="pill-halo">
+          <button type="button" id="resync-btn" class="primary-pill">
+            <svg class="resync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+            <span>Resync</span>
+          </button>
+        </span>
       </div>
     </div>
   </header>
 
   <main class="page">
     <!-- Opening Viewport: Live Clock & Integrated Assurance Stage -->
-    <section id="clock" class="clock-stage" aria-label="Live synchronized clock">
+    <div class="halo-stage">
+      <section id="clock" class="clock-stage" aria-label="Live synchronized clock">
+        <div class="energy-horizon" aria-hidden="true">
+          <svg class="horizon-svg" viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="horizon-upper-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--horizon-top)" stop-opacity="0.96"/>
+                <stop offset="100%" stop-color="var(--horizon-top)" stop-opacity="0.72"/>
+              </linearGradient>
+              <linearGradient id="horizon-lower-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--horizon-mid)" stop-opacity="0.76"/>
+                <stop offset="48%" stop-color="var(--horizon-glow)" stop-opacity="0.46"/>
+                <stop offset="100%" stop-color="var(--horizon-glow)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 0 L1200 0 L1200 121.3 L1162.5 119.6 L1125.0 118.1 L1087.5 116.8 L1050.0 115.6 L1012.5 114.6 L975.0 113.7 L937.5 112.9 L900.0 112.3 L862.5 111.9 L825.0 111.5 L787.5 111.3 L750.0 111.2 L712.5 111.2 L675.0 111.4 L637.5 111.6 L600.0 112.0 L562.5 112.5 L525.0 113.1 L487.5 113.8 L450.0 114.7 L412.5 115.7 L375.0 116.8 L337.5 118.0 L300.0 119.3 L262.5 120.8 L225.0 122.4 L187.5 124.2 L150.0 126.1 L112.5 128.1 L75.0 130.4 L37.5 132.7 L0.0 135.3 Z" fill="url(#horizon-upper-grad)"/>
+            <path d="M0.0 135.3 L37.5 132.7 L75.0 130.4 L112.5 128.1 L150.0 126.1 L187.5 124.2 L225.0 122.4 L262.5 120.8 L300.0 119.3 L337.5 118.0 L375.0 116.8 L412.5 115.7 L450.0 114.7 L487.5 113.8 L525.0 113.1 L562.5 112.5 L600.0 112.0 L637.5 111.6 L675.0 111.4 L712.5 111.2 L750.0 111.2 L787.5 111.3 L825.0 111.5 L862.5 111.9 L900.0 112.3 L937.5 112.9 L975.0 113.7 L1012.5 114.6 L1050.0 115.6 L1087.5 116.8 L1125.0 118.1 L1162.5 119.6 L1200.0 121.3 L1200 260 L0 260 Z" fill="url(#horizon-lower-grad)"/>
+            <path d="M0.0 135.3 L37.5 132.7 L75.0 130.4 L112.5 128.1 L150.0 126.1 L187.5 124.2 L225.0 122.4 L262.5 120.8 L300.0 119.3 L337.5 118.0 L375.0 116.8 L412.5 115.7 L450.0 114.7 L487.5 113.8 L525.0 113.1 L562.5 112.5 L600.0 112.0 L637.5 111.6 L675.0 111.4 L712.5 111.2 L750.0 111.2 L787.5 111.3 L825.0 111.5 L862.5 111.9 L900.0 112.3 L937.5 112.9 L975.0 113.7 L1012.5 114.6 L1050.0 115.6 L1087.5 116.8 L1125.0 118.1 L1162.5 119.6 L1200.0 121.3" fill="none" stroke="var(--horizon-rim)" stroke-width="18" stroke-linecap="round"/>
+          </svg>
+        </div>
       <div class="energy-aura" aria-hidden="true"></div>
+      <div class="energy-beam" aria-hidden="true"></div>
 
       <div class="clock-stage-top">
         <div class="tz-control">
@@ -97,13 +128,13 @@
           <select id="tz-select" class="tz-select">
             <option value="local">Local Time</option>
             <option value="UTC">UTC</option>
-            <option value="Asia/Seoul">Asia / Seoul (KST)</option>
-            <option value="Asia/Tokyo">Asia / Tokyo (JST)</option>
-            <option value="Asia/Singapore">Asia / Singapore (SGT)</option>
-            <option value="America/Los_Angeles">America / Los Angeles</option>
-            <option value="America/New_York">America / New York</option>
-            <option value="Europe/London">Europe / London</option>
-            <option value="Europe/Berlin">Europe / Berlin</option>
+            <option value="Asia/Seoul">Seoul (KST)</option>
+            <option value="Asia/Tokyo">Tokyo (JST)</option>
+            <option value="Asia/Singapore">Singapore (SGT)</option>
+            <option value="America/Los_Angeles">Los Angeles</option>
+            <option value="America/New_York">New York</option>
+            <option value="Europe/London">London</option>
+            <option value="Europe/Berlin">Berlin</option>
           </select>
           <span id="clock-date" class="clock-date">--</span>
         </div>
@@ -111,7 +142,7 @@
         <div class="copy-bar" role="group" aria-label="Copy current timestamp">
           <button type="button" class="pill-btn" data-copy="iso">Copy ISO-8601</button>
           <button type="button" class="pill-btn" data-copy="unixns">Copy Unix ns</button>
-          <button type="button" class="pill-btn" data-copy="gst">Copy GST Instant</button>
+          <button type="button" class="pill-btn" data-copy="gst">Copy GST timestamp</button>
         </div>
       </div>
 
@@ -119,107 +150,114 @@
         <span id="clock-hms" class="clock-hms">--:--:--</span><span id="clock-ms" class="clock-ms">.---</span><span id="clock-ampm" class="clock-ampm" hidden></span>
       </div>
 
-      <div class="assurance-strip" role="region" aria-label="Assurance metrics">
+      <div class="energy-spectrum-bar" aria-hidden="true"></div>
+
+      <div class="assurance-strip" role="region" aria-label="Time accuracy summary">
         <div class="metric-cell">
           <span class="metric-label">Status</span>
           <span class="metric-value metric-status">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="metric-status">SYNCING</span>
+            <span id="metric-status">Syncing</span>
           </span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">Client Offset</span>
+          <span class="metric-label">Clock Offset</span>
           <span id="metric-offset" class="metric-value tabular">-- ms</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">Uncertainty (±ε)</span>
+          <span class="metric-label">Error Margin (±)</span>
           <span id="metric-uncertainty" class="metric-value tabular">±-- ms</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">Certified Width</span>
+          <span class="metric-label">Time Window</span>
           <span id="metric-width" class="metric-value tabular">-- ms</span>
         </div>
         <div class="metric-cell">
-          <span class="metric-label">Engine</span>
-          <span id="metric-engine" class="metric-value mono-tight">Loading WASM…</span>
+          <span class="metric-label">Sync Engine</span>
+          <span id="metric-engine" class="metric-value mono-tight">Starting...</span>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Section 1: GSTimeAssure Interval & Causality Workbench -->
     <section id="assure" class="section">
       <div class="section-head">
-        <h2>Certified Interval &amp; Causality</h2>
-        <p class="section-desc">End-to-end GSTimeAssure envelope combining upstream fault-domain uncertainty with client RTT bounds, paired with tri-state causality checks.</p>
+        <h2>Accuracy &amp; Event Ordering</h2>
+        <p class="section-desc">See how tight your current margin of error is, then check whether a timestamp happened before or after right now.</p>
       </div>
 
-      <div class="surface envelope-surface">
-        <div class="envelope-legend" aria-label="Envelope legend">
-          <span class="legend-item"><span class="legend-swatch swatch-client" aria-hidden="true"></span>Client RTT (<span id="legend-client-err">±-- ms</span>)</span>
-          <span class="legend-item"><span class="legend-swatch swatch-server" aria-hidden="true"></span>Server (<span id="legend-server-err">±-- ms</span>)</span>
-          <span class="legend-item"><span class="legend-swatch swatch-watermark" aria-hidden="true"></span>Past Watermark</span>
+      <div class="halo-surface">
+        <div class="surface envelope-surface">
+        <div class="envelope-legend" aria-label="Accuracy range legend">
+          <span class="legend-item"><span class="legend-swatch swatch-client" aria-hidden="true"></span>Network delay (<span id="legend-client-err">±-- ms</span>)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-server" aria-hidden="true"></span>Server margin (<span id="legend-server-err">±-- ms</span>)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-watermark" aria-hidden="true"></span>Safe past mark</span>
         </div>
         <div class="envelope-chart-wrap">
-          <svg id="envelope-svg" class="envelope-svg" viewBox="0 0 880 180" role="img" aria-label="Certified interval envelope diagram"></svg>
+          <svg id="envelope-svg" class="envelope-svg" viewBox="0 0 880 180" role="img" aria-label="Current time accuracy range diagram"></svg>
         </div>
 
         <div class="envelope-readouts">
           <div class="readout-item">
-            <span class="readout-label">Earliest (ns)</span>
+            <span class="readout-label">Earliest possible (ns)</span>
             <span id="env-earliest" class="readout-val mono tabular">--</span>
           </div>
           <div class="readout-item">
-            <span class="readout-label">Estimate (ns)</span>
+            <span class="readout-label">Best estimate (ns)</span>
             <span id="env-estimate" class="readout-val mono tabular">--</span>
           </div>
           <div class="readout-item">
-            <span class="readout-label">Latest (ns)</span>
+            <span class="readout-label">Latest possible (ns)</span>
             <span id="env-latest" class="readout-val mono tabular">--</span>
           </div>
           <div class="readout-item">
-            <span class="readout-label">Past Watermark (ns)</span>
+            <span class="readout-label">Safe past mark (ns)</span>
             <span id="env-watermark" class="readout-val mono tabular">--</span>
           </div>
         </div>
+        </div>
       </div>
 
-      <div class="surface causality-surface">
+      <div class="halo-surface">
+        <div class="surface causality-surface">
         <div class="causality-controls">
-          <div class="segmented" role="group" aria-label="Causality predicate">
-            <button type="button" class="seg-btn is-active" data-predicate="after" aria-pressed="true">After(t)</button>
-            <button type="button" class="seg-btn" data-predicate="before" aria-pressed="false">Before(t)</button>
+          <div class="segmented" role="group" aria-label="Time comparison mode">
+            <button type="button" class="seg-btn is-active" data-predicate="after" aria-pressed="true">After timestamp</button>
+            <button type="button" class="seg-btn" data-predicate="before" aria-pressed="false">Before timestamp</button>
           </div>
 
           <div class="input-group">
-            <label for="assure-input" class="sr-only">Target GST Instant in nanoseconds</label>
-            <input id="assure-input" class="mono-input" type="text" inputmode="numeric" placeholder="Target GST Instant (ns)" spellcheck="false" autocomplete="off">
-            <button type="button" id="assure-eval-btn" class="primary-pill">Evaluate</button>
+            <label for="assure-input" class="sr-only">Target GST timestamp in nanoseconds</label>
+            <input id="assure-input" class="mono-input" type="text" inputmode="numeric" placeholder="Paste a GST timestamp in nanoseconds" spellcheck="false" autocomplete="off">
+            <span class="pill-halo"><button type="button" id="assure-eval-btn" class="primary-pill">Check</button></span>
           </div>
 
-          <div class="preset-row" role="group" aria-label="Target instant presets">
+          <div class="preset-row" role="group" aria-label="Quick timestamp presets">
             <button type="button" class="pill-btn" data-preset="0">Now</button>
             <button type="button" class="pill-btn" data-preset="-50">-50 ms</button>
             <button type="button" class="pill-btn" data-preset="50">+50 ms</button>
-            <button type="button" class="pill-btn" data-preset="5000">+5 s Lease</button>
+            <button type="button" class="pill-btn" data-preset="5000">+5 s ahead</button>
           </div>
         </div>
 
         <div class="causality-results">
           <div class="eval-pane">
             <div class="eval-head">
-              <span class="eval-source">Server Assurance</span>
+              <span class="eval-source">Server check</span>
               <span id="server-decision" class="decision-pill" data-decision="idle">--</span>
             </div>
-            <p id="server-bounds" class="eval-meta mono tabular">Run an evaluation to query /api/v1/assure/after</p>
+            <p id="server-bounds" class="eval-meta mono tabular">Pick a preset or enter a timestamp to check with /api/v1/assure/after</p>
           </div>
 
           <div class="eval-pane">
             <div class="eval-head">
-              <span class="eval-source">Client Go WASM</span>
+              <span class="eval-source">Local browser check</span>
               <span id="wasm-decision" class="decision-pill" data-decision="idle">--</span>
             </div>
-            <p id="wasm-bounds" class="eval-meta mono tabular">Evaluates locally against end-to-end certified interval</p>
+            <p id="wasm-bounds" class="eval-meta mono tabular">Compares locally against your current accuracy window</p>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -228,7 +266,7 @@
     <section id="world" class="section">
       <div class="section-head">
         <h2>World Clocks</h2>
-        <p class="section-desc">Synchronized across major regions. Click any city to copy its RFC 3339 timestamp.</p>
+        <p class="section-desc">Live times around the world. Click any city to copy its timestamp.</p>
       </div>
       <div id="world-grid" class="world-grid" aria-live="off"></div>
     </section>
@@ -236,55 +274,59 @@
     <!-- Section 3: Upstream Consensus & Telemetry -->
     <section id="sources" class="section">
       <div class="section-head">
-        <h2>Upstream Consensus &amp; Telemetry</h2>
-        <p class="section-desc">Client Marzullo intersection round and server GSTime fault-domain metadata.</p>
+        <h2>Sync Health &amp; Sources</h2>
+        <p class="section-desc">How your browser narrows down the exact time and what the time server is using upstream.</p>
       </div>
 
       <div class="sources-layout">
-        <div class="surface marzullo-surface">
+        <div class="halo-surface">
+          <div class="surface marzullo-surface">
           <div class="subhead-row">
-            <h3>Client Marzullo Round</h3>
-            <span id="marzullo-summary" class="subhead-meta tabular">Waiting for samples…</span>
+            <h3>Recent Sync Samples</h3>
+            <span id="marzullo-summary" class="subhead-meta tabular">Waiting for samples...</span>
           </div>
-          <div class="marzullo-legend" aria-label="Marzullo plot legend">
-            <span class="legend-item"><span class="legend-dot dot-inlier" aria-hidden="true"></span>Inlier</span>
-            <span class="legend-item"><span class="legend-dot dot-outlier" aria-hidden="true"></span>Outlier</span>
-            <span class="legend-item"><span class="legend-swatch swatch-band" aria-hidden="true"></span>Converged band</span>
+          <div class="marzullo-legend" aria-label="Sync sample plot legend">
+            <span class="legend-item"><span class="legend-dot dot-inlier" aria-hidden="true"></span>Kept sample</span>
+            <span class="legend-item"><span class="legend-dot dot-outlier" aria-hidden="true"></span>Filtered out</span>
+            <span class="legend-item"><span class="legend-swatch swatch-band" aria-hidden="true"></span>Agreed range</span>
           </div>
-          <svg id="marzullo-svg" class="marzullo-svg" viewBox="0 0 640 240" role="img" aria-label="Marzullo intersection interval plot"></svg>
+          <svg id="marzullo-svg" class="marzullo-svg" viewBox="0 0 640 240" role="img" aria-label="Browser sync sample intervals plot"></svg>
+          </div>
         </div>
 
-        <div class="surface telemetry-surface">
+        <div class="halo-surface">
+          <div class="surface telemetry-surface">
           <div class="subhead-row">
-            <h3>Server GSTime Metadata</h3>
+            <h3>Server Details</h3>
             <span id="telemetry-sync-age" class="subhead-meta tabular">--</span>
           </div>
           <dl class="meta-table">
             <div class="meta-row">
-              <dt>Fault Domains</dt>
+              <dt>Time Sources</dt>
               <dd id="meta-domains">--</dd>
             </div>
             <div class="meta-row">
-              <dt>Eligible Domains / Fault Budget F</dt>
+              <dt>Active Sources / Fault Tolerance</dt>
               <dd id="meta-budget" class="tabular">--</dd>
             </div>
             <div class="meta-row">
-              <dt>Leap History ID</dt>
+              <dt>Leap Second Table</dt>
               <dd id="meta-leap" class="mono">--</dd>
             </div>
             <div class="meta-row">
-              <dt>Config ID (RFC 8785)</dt>
+              <dt>Config Fingerprint</dt>
               <dd id="meta-config" class="mono truncate">--</dd>
             </div>
             <div class="meta-row">
-              <dt>Assurance Epoch ID</dt>
+              <dt>Sync Epoch</dt>
               <dd id="meta-epoch" class="mono truncate">--</dd>
             </div>
             <div class="meta-row">
-              <dt>Assurance / Mapping Gen</dt>
+              <dt>Epoch / Map Revisions</dt>
               <dd id="meta-gens" class="mono tabular">--</dd>
             </div>
           </dl>
+          </div>
         </div>
       </div>
     </section>
@@ -292,15 +334,16 @@
     <!-- Section 4: Developer API & Reproducible WASM -->
     <section id="api" class="section">
       <div class="section-head">
-        <h2>Developer API &amp; Reproducible WASM</h2>
-        <p class="section-desc">Query raw nanosecond timestamps, certified assurance snapshots, or verify the stripped Go WebAssembly binary.</p>
+        <h2>Quick API &amp; Verification</h2>
+        <p class="section-desc">Copy ready-to-run commands to fetch exact timestamps in your own tools, or verify the local timing module.</p>
       </div>
 
-      <div class="surface api-surface">
+      <div class="halo-surface">
+        <div class="surface api-surface">
         <div class="code-list">
           <div class="code-row">
             <div class="code-meta">
-              <span class="code-title">Legacy Nanosecond Pair</span>
+              <span class="code-title">Lightweight timestamp pair (/tt)</span>
               <button type="button" class="pill-btn copy-code-btn" data-target="curl-tt">Copy</button>
             </div>
             <pre><code id="curl-tt" class="mono">curl -s http://localhost:8080/tt</code></pre>
@@ -308,7 +351,7 @@
 
           <div class="code-row">
             <div class="code-meta">
-              <span class="code-title">GSTime &amp; GSTimeAssure Snapshot</span>
+              <span class="code-title">Full time &amp; accuracy snapshot</span>
               <button type="button" class="pill-btn copy-code-btn" data-target="curl-gstime">Copy</button>
             </div>
             <pre><code id="curl-gstime" class="mono">curl -s http://localhost:8080/api/v1/gstime | jq .</code></pre>
@@ -316,7 +359,7 @@
 
           <div class="code-row">
             <div class="code-meta">
-              <span class="code-title">Causality Predicate Evaluation</span>
+              <span class="code-title">Check event ordering</span>
               <button type="button" class="pill-btn copy-code-btn" data-target="curl-assure">Copy</button>
             </div>
             <pre><code id="curl-assure" class="mono">curl -s "http://localhost:8080/api/v1/assure/after?ts=1735689600000000000" | jq .</code></pre>
@@ -325,14 +368,15 @@
 
         <div class="wasm-bar">
           <div class="wasm-hash-block">
-            <span class="readout-label">Verified gstime.wasm SHA-256</span>
-            <code id="wasm-sha-full" class="mono wasm-sha-text">Verifying binary digest…</code>
+            <span class="readout-label">Local module SHA-256</span>
+            <code id="wasm-sha-full" class="mono wasm-sha-text">Checking module digest...</code>
           </div>
           <div class="doc-links">
-            <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/REPRODUCIBLE_WASM.md" target="_blank" rel="noopener noreferrer">Reproducible WASM</a>
+            <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/REPRODUCIBLE_WASM.md" target="_blank" rel="noopener noreferrer">Build Verification</a>
             <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a>
             <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Deployment</a>
           </div>
+        </div>
         </div>
       </div>
     </section>

@@ -8,7 +8,7 @@ This guide covers building, deploying, and operating `timeserver` in production 
 
 ### Multi-Architecture Docker Build
 
-The repository `Dockerfile` builds the stripped Go 1.27.4 WASM client and the static Go server binary into a minimal distroless runtime image.
+The repository `Dockerfile` builds the stripped Go WASM client and the static Go server binary into a minimal distroless runtime image.
 
 ```bash
 docker buildx build \

@@ -1,4 +1,4 @@
-# Architecture & Visual Identity
+# Architecture & Design System
 
 This document describes the server-side **GSTime / GSTimeAssure** architecture, the **Go WebAssembly** client consensus and assurance composition pipeline, and the visual design system powering the web interface.
 
@@ -21,14 +21,14 @@ Upstream Unsmeared NTS-KE / NTPv4 Fault Domains
         │                       │
         └───────────┬───────────┘
                     ▼
-        Browser Client (Go 1.27.4 WASM + UI)
+        Browser Client (Go WASM + UI)
 ```
 
-### Track A — Low-Overhead Nanosecond Pair (`/tt`)
+### Track A: Low-Overhead Nanosecond Pair (`/tt`)
 - Captures server receive (`t1`) and transmit (`t2`) timestamps in nanoseconds and writes `t1$t2` using a stack-allocated `[48]byte` buffer with zero heap allocations.
 - Used by clients performing multi-sample RTT bursts (8 samples per round) to measure network asymmetry and isolate outliers.
 
-### Track B — GSTime & GSTimeAssure (`/api/v1/gstime`, `/api/v1/assure/*`)
+### Track B: GSTime & GSTimeAssure (`/api/v1/gstime`, `/api/v1/assure/*`)
 - **Fault-Domain Consensus**: Aggregates independent unsmeared NTS-KE and NTPv4 sources respecting fault budget `F` and eligible domain counts.
 - **Certified Interval**: Computes `[intervalEarliestNs, estimateNs, intervalLatestNs]` under `gstime` along with a monotonic `Past Watermark` (`gstime.pastWatermarkNs`, also exposed at `/api/v1/assure/watermark`).
 - **Provenance Metadata**: Publishes `gstime.leapHistoryId` (`GSTL1`), canonical RFC 8785 `gstime.configId`, `gstime.assuranceEpochId`, `gstime.assuranceGeneration`, and `gstime.mappingGeneration`.
@@ -41,7 +41,7 @@ Upstream Unsmeared NTS-KE / NTPv4 Fault Domains
 
 ## 2. Go WASM Client & End-to-End Assurance Composition
 
-The browser client (`web/assets/app.js`) loads the stripped Go 1.27.4 WebAssembly module (`gstime.wasm`) via `wasm_exec.js` and verifies its SHA-256 digest against `/wasm.sha256` before calling `WebAssembly.instantiate`.
+The browser client (`web/assets/app.js`) loads the stripped Go WebAssembly module (`gstime.wasm`) via `wasm_exec.js` and verifies its SHA-256 digest against `/wasm.sha256` before calling `WebAssembly.instantiate`.
 
 ### Synchronization Round
 1. **Server Snapshot**: Fetches `/api/v1/gstime` to obtain the server's certified uncertainty half-width (`gstime.symmetricEpsilonNs`), `gstime.pastWatermarkNs`, operational status (`gstime.status`), and fault-domain metadata (`sources`, `gstime.eligibleDomains`, `gstime.faultBudget`).
@@ -61,28 +61,24 @@ The browser client (`web/assets/app.js`) loads the stripped Go 1.27.4 WebAssembl
 
 ## 3. Visual Design System
 
-The frontend (`web/index.html`, `web/assets/styles.css`) implements the **Energy on Radical Simplicity** aesthetic:
+The frontend (`web/index.html`, `web/assets/styles.css`) uses a warm, multi-layered luminous design: a subtle cosmic horizon backdrop paired with floating white and glass cards, soft chromatic halos, and crisp typography.
 
-### Grayscale Surface Framework
-| Token | Light Mode | Dark Mode | Role |
-| :--- | :--- | :--- | :--- |
-| `--bg-page` | `#FFFFFF` | `#0B0E14` | Primary canvas |
-| `--bg-surface` | `#F8F9FA` | `#131822` | Stage & section surfaces |
-| `--bg-subtle` | `#F1F3F4` | `#1B2230` | Segmented tracks & hover surfaces |
-| `--ink-primary` | `#1F1F1F` | `#F1F3F4` | Primary typography & numerals |
-| `--ink-secondary` | `#5F6368` | `#9AA0A6` | Supporting labels & metadata |
+### Surfaces & Elevation
+- **Cosmic Horizon Backdrop**: Soft layered ambient gradients sit behind the page canvas, shifting gently between light and dark themes without competing with the clock readout.
+- **Floating White & Glass Cards**: Primary stage and section cards float above the backdrop with translucent glass finishes, subtle `1px` borders, and soft chromatic halos that reflect the current sync state.
+- **Brand Emblem**: The top-bar SVG mark layers 3 overlapping translucent planes that blend along their intersections, echoing the luminous depth of the interface.
 
-### Hue-Shifted Luminous Chromatics ("1 + 1 = 3")
-Instead of flat linear tints, overlapping translucent planes curve into neighboring hues—visible in both the top-bar geometric SVG emblem (Google Blue `#1A73E8` + Electric Cyan `#00C2FF` intersecting to spark Periwinkle/Violet `#6C8CFF` -> `#7C5CFF`) and the ambient clock stage energy aura:
+### 5-Stop Spectrum Accents
+Operational state (`data-state`) drives a 5-stop chromatic spectrum across halos, status indicators, and live assurance visuals:
 
-| State (`data-state`) | Luminous Spectrum |
+| State (`data-state`) | 5-Stop Spectrum Role |
 | :--- | :--- |
-| `SYNCED` | `#1A73E8` -> `#00C2FF` -> `#18B87A` (blue-cyan-emerald) |
-| `HOLDOVER` | `#EA8600` -> `#FBBC04` -> `#FFE066` (amber to incandescent yellow) |
-| `DESYNC` / `UNANCHORED` | `#D93025` -> `#EA4335` -> `#FF5C8D` (coral-red to warm pink) |
+| `SYNCED` | Cool luminous spectrum (deep blue through cyan and teal to emerald) |
+| `HOLDOVER` | Warm caution spectrum (deep amber through gold to soft incandescent yellow) |
+| `DESYNC` / `UNANCHORED` | Alert spectrum (crimson through coral and rose to warm magenta) |
 
-### Typography & Motion Craft
-- **Families**: `Google Sans Flex` for all UI and display numerals; `Roboto Mono` strictly for nanosecond timestamps, SHA-256 digests, and `curl` snippets.
-- **Zero Digit Jitter**: `font-variant-numeric: tabular-nums` is applied across the main clock, milliseconds, world clock tiles, offsets, and interval readouts.
-- **Unified Contours**: `28px` clock stage radius, `24px` section surfaces, `999px` interactive pill controls, and `1px` hairline borders—avoiding nested card-in-card layouts.
-- **Accessibility**: Explicit property transitions only (no `transition: all`) and full `@media (prefers-reduced-motion: reduce)` support.
+### Typography & Motion
+- **Typefaces**: `IBM Plex Sans` for UI copy and display numerals; `IBM Plex Mono` for nanosecond timestamps, SHA-256 digests, and `curl` snippets.
+- **Steady Digits**: `font-variant-numeric: tabular-nums` is applied to the main clock, milliseconds, world clock tiles, offsets, and interval readouts so digits never jitter horizontally.
+- **Clean Contours**: Rounded stage and section cards with pill-shaped controls and `1px` borders keep hierarchy clear without heavy nested chrome.
+- **Accessibility**: Uses explicit property transitions (avoiding `transition: all`) and honors `@media (prefers-reduced-motion: reduce)`.

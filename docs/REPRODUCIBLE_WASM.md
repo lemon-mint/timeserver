@@ -70,5 +70,5 @@ When `web/assets/app.js` boots in the browser:
 2. It reads `/gstime.wasm` into an `ArrayBuffer` and hashes it in-browser via `crypto.subtle.digest('SHA-256', buf)`.
 3. The computed 64-character lowercase hex digest is compared against `/wasm.sha256` **before** calling `WebAssembly.instantiate(buf, go.importObject)`:
    - **Match**: Instantiates the WASM module, awaits `gstime-wasm-ready`, queries `gstimeWasm.info()`, displays `Go <version> WASM · <12-char-sha> (verified)` in the Assurance Metric Strip, and displays the full 64-hex digest with `[MATCHES /wasm.sha256]` in the Developer API section.
-   - **Mismatch**: Refuses to instantiate or execute the WASM binary, flags `[MISMATCH vs /wasm.sha256 — execution refused]`, and falls back to the pure-JS Marzullo implementation.
+   - **Mismatch**: Refuses to instantiate or execute the WASM binary, flags `[MISMATCH vs /wasm.sha256: execution refused]`, and falls back to the pure-JS Marzullo implementation.
    - **Unavailable**: If WebAssembly or `wasm_exec.js` cannot load, the UI cleanly falls back to its pure-JavaScript Marzullo implementation and displays `JS Marzullo Fallback`.

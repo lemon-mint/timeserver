@@ -1,13 +1,13 @@
 # TimeServer (`GSTime`)
 
-High-precision HTTP time server combining **GSTime** (unsmeared network time with fault-domain consensus), **GSTimeAssure** (certified uncertainty intervals and tri-state causality predicates), a **reproducible stripped Go 1.27.4 WebAssembly** client engine, and a modern luminous web interface.
+TimeServer is a lightweight HTTP time server built on **GSTime** and **GSTimeAssure**. It gives you accurate network time along with an honest margin of error, helps services check event ordering safely, and includes a clean browser clock and world clock view. Everything ships in a single Go binary, making it easy to run locally or in Docker.
 
 ## Highlights
 
-- **Dual-Track Time & Assurance**: Serves both the ultra-lightweight `/tt` nanosecond pair (`t1$t2`) and full JSON **GSTimeAssure** certified intervals (`/api/v1/gstime`, `/api/v1/assure/after?ts=...`, `/api/v1/assure/before?ts=...`, `/api/v1/assure/watermark`).
-- **End-to-End Client Consensus in Go WASM**: Runs an 8-sample Marzullo intersection burst in the browser via a stripped, bit-for-bit reproducible Go 1.27.4 WebAssembly binary (`gstime.wasm`) verified client-side against `/wasm.sha256` using Web Crypto `SHA-256`.
-- **Modern Luminous UI**: Serene grayscale surfaces with state-driven luminous energy, hue-shifted `"1 + 1 = 3"` chromatics, `Google Sans Flex` tabular numerals, Light/Dark themes, live certified interval envelope visualization, interactive causality workbench, world clock matrix, and client Marzullo plot.
-- **Fail-Closed Operations**: Exposes `/healthz` and `/readyz`, enforces `COOP`/`COEP`/`CORP` isolation headers, and detects client wall-clock jumps automatically.
+- **Accurate time with honest bounds**: Serves both a fast `/tt` nanosecond timestamp pair and structured JSON endpoints (`/api/v1/gstime`, `/api/v1/assure/after`, `/api/v1/assure/before`, and `/api/v1/assure/watermark`) with certified uncertainty intervals and tri-state causality checks.
+- **In-browser consensus via Go WebAssembly**: Runs an 8-sample Marzullo sync round in the browser using a reproducible, stripped Go WebAssembly binary (`gstime.wasm`) verified against `/wasm.sha256` with Web Crypto before execution.
+- **Readable web interface**: Pairs light and dark themes with a live uncertainty envelope, an interactive causality workbench, world clocks, and a client sync plot. Set in `IBM Plex Sans` and `IBM Plex Mono` with tabular numerals so numbers stay steady as they tick.
+- **Ready for production**: Exposes `/healthz` and `/readyz` probes, sets `COOP`/`COEP`/`CORP` isolation headers for high-resolution browser timers, and automatically resyncs if your local wall clock jumps.
 
 ## Gallery
 
@@ -21,7 +21,7 @@ High-precision HTTP time server combining **GSTime** (unsmeared network time wit
 
 ## Quick Start
 
-### Run Locally (Go 1.27.4+)
+### Run Locally
 
 ```bash
 make web
@@ -86,9 +86,9 @@ curl -s "http://localhost:8080/api/v1/assure/after?ts=1735689600000000000" | jq 
 
 ## Documentation
 
-- [Architecture & Design System](docs/ARCHITECTURE.md) — Server dual-track architecture, Go WASM end-to-end assurance composition, and visual identity tokens.
-- [Deployment Guide](docs/DEPLOYMENT.md) — Docker/OCI, `ko`, Kubernetes, `systemd`, reverse proxy headers, upstream unsmeared NTS/NTP fault domains, and VM suspend/migration continuity.
-- [Reproducible WASM Pipeline](docs/REPRODUCIBLE_WASM.md) — Exact Go 1.27.4 reproducible stripped WASM build specification and client-side SHA-256 verification.
+- [Architecture & Design System](docs/ARCHITECTURE.md): Server dual-track architecture, Go WASM end-to-end assurance composition, and UI design tokens.
+- [Deployment Guide](docs/DEPLOYMENT.md): Docker/OCI, `ko`, Kubernetes, `systemd`, reverse proxy headers, upstream unsmeared NTS/NTP fault domains, and VM suspend/migration continuity.
+- [Reproducible WASM Pipeline](docs/REPRODUCIBLE_WASM.md): Reproducible stripped Go WASM build specification and client-side SHA-256 verification.
 
 ## License
 
