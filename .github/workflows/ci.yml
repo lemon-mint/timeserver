@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go 1.27.4
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+
+      - name: Build web and WASM bundle
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/build-web.sh
+
+      - name: Verify reproducible WASM build
+        run: ./scripts/verify-reproducible-wasm.sh
+
+      - name: Go vet
+        run: |
+          go vet ./...
+          GOOS=js GOARCH=wasm go vet ./cmd/wasm
+
+      - name: Go test (with race detector)
+        run: go test -race -count=1 ./...
+
+      - name: Build server binary
+        run: |
+          CGO_ENABLED=0 go build \
+            -trimpath \
+            -buildvcs=false \
+            -ldflags="-s -w -buildid=" \
+            -o timeserver \
+            .

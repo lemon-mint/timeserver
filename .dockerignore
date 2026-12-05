@@ -37,3 +37,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Repository, build artifacts, and screenshots
+.git
+/timeserver
+.review-screenshots
+web/dist/*
+!web/dist/.gitkeep

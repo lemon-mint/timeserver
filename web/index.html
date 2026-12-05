@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-state="syncing">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>GSTime — Certified Network Time &amp; Causality</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <script>
+    (function () {
+      try {
+        var param = new URLSearchParams(window.location.search).get('theme');
+        var saved = localStorage.getItem('gstime-theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (param === 'dark' || param === 'light') ? param : (saved || (dark ? 'dark' : 'light'));
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#clock" aria-label="GSTime Home">
+        <svg class="brand-emblem" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="gst-plane-a" x1="2" y1="4" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1A73E8"/>
+              <stop offset="100%" stop-color="#4285F4"/>
+            </linearGradient>
+            <linearGradient id="gst-plane-b" x1="10" y1="6" x2="26" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00C2FF"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+            <linearGradient id="gst-spark" x1="9" y1="8" x2="19" y2="20" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6C8CFF"/>
+              <stop offset="100%" stop-color="#7C5CFF"/>
+            </linearGradient>
+            <clipPath id="gst-clip-a">
+              <rect x="3" y="4" width="15" height="15" rx="5.5"/>
+            </clipPath>
+          </defs>
+          <rect x="3" y="4" width="15" height="15" rx="5.5" fill="url(#gst-plane-a)" fill-opacity="0.92"/>
+          <rect x="10" y="9" width="15" height="15" rx="5.5" fill="url(#gst-plane-b)" fill-opacity="0.88"/>
+          <rect x="10" y="9" width="15" height="15" rx="5.5" fill="url(#gst-spark)" clip-path="url(#gst-clip-a)"/>
+        </svg>
+        <span class="brand-wordmark">GSTime</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary">
+        <a href="#clock">Clock</a>
+        <a href="#assure">Assure</a>
+        <a href="#sources">Sources</a>
+        <a href="#api">API</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Time format">
+          <button type="button" class="seg-btn is-active" data-format="24" aria-pressed="true">24h</button>
+          <button type="button" class="seg-btn" data-format="12" aria-pressed="false">12h</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle Light / Dark theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"/>
+          </svg>
+        </button>
+
+        <button type="button" id="resync-btn" class="primary-pill">
+          <svg class="resync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+          <span>Resync</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Opening Viewport: Live Clock & Integrated Assurance Stage -->
+    <section id="clock" class="clock-stage" aria-label="Live synchronized clock">
+      <div class="energy-aura" aria-hidden="true"></div>
+
+      <div class="clock-stage-top">
+        <div class="tz-control">
+          <label for="tz-select" class="sr-only">Display timezone</label>
+          <select id="tz-select" class="tz-select">
+            <option value="local">Local Time</option>
+            <option value="UTC">UTC</option>
+            <option value="Asia/Seoul">Asia / Seoul (KST)</option>
+            <option value="Asia/Tokyo">Asia / Tokyo (JST)</option>
+            <option value="Asia/Singapore">Asia / Singapore (SGT)</option>
+            <option value="America/Los_Angeles">America / Los Angeles</option>
+            <option value="America/New_York">America / New York</option>
+            <option value="Europe/London">Europe / London</option>
+            <option value="Europe/Berlin">Europe / Berlin</option>
+          </select>
+          <span id="clock-date" class="clock-date">--</span>
+        </div>
+
+        <div class="copy-bar" role="group" aria-label="Copy current timestamp">
+          <button type="button" class="pill-btn" data-copy="iso">Copy ISO-8601</button>
+          <button type="button" class="pill-btn" data-copy="unixns">Copy Unix ns</button>
+          <button type="button" class="pill-btn" data-copy="gst">Copy GST Instant</button>
+        </div>
+      </div>
+
+      <div class="clock-readout" aria-live="off">
+        <span id="clock-hms" class="clock-hms">--:--:--</span><span id="clock-ms" class="clock-ms">.---</span><span id="clock-ampm" class="clock-ampm" hidden></span>
+      </div>
+
+      <div class="assurance-strip" role="region" aria-label="Assurance metrics">
+        <div class="metric-cell">
+          <span class="metric-label">Status</span>
+          <span class="metric-value metric-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="metric-status">SYNCING</span>
+          </span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Client Offset</span>
+          <span id="metric-offset" class="metric-value tabular">-- ms</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Uncertainty (±ε)</span>
+          <span id="metric-uncertainty" class="metric-value tabular">±-- ms</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Certified Width</span>
+          <span id="metric-width" class="metric-value tabular">-- ms</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-label">Engine</span>
+          <span id="metric-engine" class="metric-value mono-tight">Loading WASM…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: GSTimeAssure Interval & Causality Workbench -->
+    <section id="assure" class="section">
+      <div class="section-head">
+        <h2>Certified Interval &amp; Causality</h2>
+        <p class="section-desc">End-to-end GSTimeAssure envelope combining upstream fault-domain uncertainty with client RTT bounds, paired with tri-state causality checks.</p>
+      </div>
+
+      <div class="surface envelope-surface">
+        <div class="envelope-legend" aria-label="Envelope legend">
+          <span class="legend-item"><span class="legend-swatch swatch-client" aria-hidden="true"></span>Client RTT (<span id="legend-client-err">±-- ms</span>)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-server" aria-hidden="true"></span>Server (<span id="legend-server-err">±-- ms</span>)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-watermark" aria-hidden="true"></span>Past Watermark</span>
+        </div>
+        <div class="envelope-chart-wrap">
+          <svg id="envelope-svg" class="envelope-svg" viewBox="0 0 880 180" role="img" aria-label="Certified interval envelope diagram"></svg>
+        </div>
+
+        <div class="envelope-readouts">
+          <div class="readout-item">
+            <span class="readout-label">Earliest (ns)</span>
+            <span id="env-earliest" class="readout-val mono tabular">--</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Estimate (ns)</span>
+            <span id="env-estimate" class="readout-val mono tabular">--</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Latest (ns)</span>
+            <span id="env-latest" class="readout-val mono tabular">--</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Past Watermark (ns)</span>
+            <span id="env-watermark" class="readout-val mono tabular">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface causality-surface">
+        <div class="causality-controls">
+          <div class="segmented" role="group" aria-label="Causality predicate">
+            <button type="button" class="seg-btn is-active" data-predicate="after" aria-pressed="true">After(t)</button>
+            <button type="button" class="seg-btn" data-predicate="before" aria-pressed="false">Before(t)</button>
+          </div>
+
+          <div class="input-group">
+            <label for="assure-input" class="sr-only">Target GST Instant in nanoseconds</label>
+            <input id="assure-input" class="mono-input" type="text" inputmode="numeric" placeholder="Target GST Instant (ns)" spellcheck="false" autocomplete="off">
+            <button type="button" id="assure-eval-btn" class="primary-pill">Evaluate</button>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Target instant presets">
+            <button type="button" class="pill-btn" data-preset="0">Now</button>
+            <button type="button" class="pill-btn" data-preset="-50">-50 ms</button>
+            <button type="button" class="pill-btn" data-preset="50">+50 ms</button>
+            <button type="button" class="pill-btn" data-preset="5000">+5 s Lease</button>
+          </div>
+        </div>
+
+        <div class="causality-results">
+          <div class="eval-pane">
+            <div class="eval-head">
+              <span class="eval-source">Server Assurance</span>
+              <span id="server-decision" class="decision-pill" data-decision="idle">--</span>
+            </div>
+            <p id="server-bounds" class="eval-meta mono tabular">Run an evaluation to query /api/v1/assure/after</p>
+          </div>
+
+          <div class="eval-pane">
+            <div class="eval-head">
+              <span class="eval-source">Client Go WASM</span>
+              <span id="wasm-decision" class="decision-pill" data-decision="idle">--</span>
+            </div>
+            <p id="wasm-bounds" class="eval-meta mono tabular">Evaluates locally against end-to-end certified interval</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: World Clock Matrix -->
+    <section id="world" class="section">
+      <div class="section-head">
+        <h2>World Clocks</h2>
+        <p class="section-desc">Synchronized across major regions. Click any city to copy its RFC 3339 timestamp.</p>
+      </div>
+      <div id="world-grid" class="world-grid" aria-live="off"></div>
+    </section>
+
+    <!-- Section 3: Upstream Consensus & Telemetry -->
+    <section id="sources" class="section">
+      <div class="section-head">
+        <h2>Upstream Consensus &amp; Telemetry</h2>
+        <p class="section-desc">Client Marzullo intersection round and server GSTime fault-domain metadata.</p>
+      </div>
+
+      <div class="sources-layout">
+        <div class="surface marzullo-surface">
+          <div class="subhead-row">
+            <h3>Client Marzullo Round</h3>
+            <span id="marzullo-summary" class="subhead-meta tabular">Waiting for samples…</span>
+          </div>
+          <div class="marzullo-legend" aria-label="Marzullo plot legend">
+            <span class="legend-item"><span class="legend-dot dot-inlier" aria-hidden="true"></span>Inlier</span>
+            <span class="legend-item"><span class="legend-dot dot-outlier" aria-hidden="true"></span>Outlier</span>
+            <span class="legend-item"><span class="legend-swatch swatch-band" aria-hidden="true"></span>Converged band</span>
+          </div>
+          <svg id="marzullo-svg" class="marzullo-svg" viewBox="0 0 640 240" role="img" aria-label="Marzullo intersection interval plot"></svg>
+        </div>
+
+        <div class="surface telemetry-surface">
+          <div class="subhead-row">
+            <h3>Server GSTime Metadata</h3>
+            <span id="telemetry-sync-age" class="subhead-meta tabular">--</span>
+          </div>
+          <dl class="meta-table">
+            <div class="meta-row">
+              <dt>Fault Domains</dt>
+              <dd id="meta-domains">--</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Eligible Domains / Fault Budget F</dt>
+              <dd id="meta-budget" class="tabular">--</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Leap History ID</dt>
+              <dd id="meta-leap" class="mono">--</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Config ID (RFC 8785)</dt>
+              <dd id="meta-config" class="mono truncate">--</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Assurance Epoch ID</dt>
+              <dd id="meta-epoch" class="mono truncate">--</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Assurance / Mapping Gen</dt>
+              <dd id="meta-gens" class="mono tabular">--</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Developer API & Reproducible WASM -->
+    <section id="api" class="section">
+      <div class="section-head">
+        <h2>Developer API &amp; Reproducible WASM</h2>
+        <p class="section-desc">Query raw nanosecond timestamps, certified assurance snapshots, or verify the stripped Go WebAssembly binary.</p>
+      </div>
+
+      <div class="surface api-surface">
+        <div class="code-list">
+          <div class="code-row">
+            <div class="code-meta">
+              <span class="code-title">Legacy Nanosecond Pair</span>
+              <button type="button" class="pill-btn copy-code-btn" data-target="curl-tt">Copy</button>
+            </div>
+            <pre><code id="curl-tt" class="mono">curl -s http://localhost:8080/tt</code></pre>
+          </div>
+
+          <div class="code-row">
+            <div class="code-meta">
+              <span class="code-title">GSTime &amp; GSTimeAssure Snapshot</span>
+              <button type="button" class="pill-btn copy-code-btn" data-target="curl-gstime">Copy</button>
+            </div>
+            <pre><code id="curl-gstime" class="mono">curl -s http://localhost:8080/api/v1/gstime | jq .</code></pre>
+          </div>
+
+          <div class="code-row">
+            <div class="code-meta">
+              <span class="code-title">Causality Predicate Evaluation</span>
+              <button type="button" class="pill-btn copy-code-btn" data-target="curl-assure">Copy</button>
+            </div>
+            <pre><code id="curl-assure" class="mono">curl -s "http://localhost:8080/api/v1/assure/after?ts=1735689600000000000" | jq .</code></pre>
+          </div>
+        </div>
+
+        <div class="wasm-bar">
+          <div class="wasm-hash-block">
+            <span class="readout-label">Verified gstime.wasm SHA-256</span>
+            <code id="wasm-sha-full" class="mono wasm-sha-text">Verifying binary digest…</code>
+          </div>
+          <div class="doc-links">
+            <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/REPRODUCIBLE_WASM.md" target="_blank" rel="noopener noreferrer">Reproducible WASM</a>
+            <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture</a>
+            <a href="https://github.com/lemon-mint/timeserver/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Deployment</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/wasm_exec.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
