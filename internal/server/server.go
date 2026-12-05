@@ -169,6 +169,7 @@ func New(opts Options) *Server {
 	mux.HandleFunc("GET /api/v1/assure/watermark", s.handleWatermark)
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
 	mux.HandleFunc("GET /readyz", s.handleReadyz)
+	mux.HandleFunc("GET /wasm.sha256", s.handleWasmSHA256)
 	mux.Handle("GET /", s.staticHandler())
 
 	s.handler = securityHeadersMiddleware(mux)
@@ -187,30 +188,32 @@ func securityHeadersMiddleware(next http.Handler) http.Handler {
 		h.Set("Cross-Origin-Embedder-Policy", "require-corp")
 		h.Set("Cross-Origin-Resource-Policy", "same-origin")
 		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("X-Frame-Options", "DENY")
 		next.ServeHTTP(w, r)
 	})
 }
 
-func (s *Server) handleTT(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) currentUnixNs() (int64, string) {
 	status := gstime.StatusUnanchored
-	var t1 int64
 	if s.svc != nil {
 		snap := s.svc.Now()
 		status = snap.Status
 		if (status == gstime.StatusSynced || status == gstime.StatusHoldover) && s.lh != nil && snap.HasEstimate {
-			t1 = int64(s.lh.GstInstantToUnixProjection(snap.Estimate).Nanos)
-		} else {
-			t1 = s.nowFunc().UTC().UnixNano()
+			return int64(s.lh.GstInstantToUnixProjection(snap.Estimate).Nanos), status.String()
 		}
-	} else {
-		t1 = s.nowFunc().UTC().UnixNano()
 	}
+	return s.nowFunc().UTC().UnixNano(), status.String()
+}
+
+func (s *Server) handleTT(w http.ResponseWriter, _ *http.Request) {
+	t1, status := s.currentUnixNs()
 
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-GSTime-Status", status.String())
+	w.Header().Set("X-GSTime-Status", status)
 
-	t2 := t1
+	t2, _ := s.currentUnixNs()
 	if t2 < t1 {
 		t2 = t1
 	}
@@ -498,6 +501,17 @@ func (s *Server) handleReadyz(w http.ResponseWriter, _ *http.Request) {
 	})
 }
 
+func (s *Server) handleWasmSHA256(w http.ResponseWriter, r *http.Request) {
+	if s.wasmSHA256 == "" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.WriteHeader(http.StatusOK)
+	_, _ = io.WriteString(w, s.wasmSHA256+"  gstime.wasm\n")
+}
+
 func (s *Server) staticHandler() http.Handler {
 	if s.staticFS == nil {
 		return http.NotFoundHandler()
@@ -509,7 +523,11 @@ func (s *Server) staticHandler() http.Handler {
 		if fsPath == "" {
 			fsPath = "index.html"
 		}
-		_, statErr := fs.Stat(s.staticFS, fsPath)
+		info, statErr := fs.Stat(s.staticFS, fsPath)
+		if statErr == nil && info.IsDir() {
+			http.NotFound(w, r)
+			return
+		}
 
 		if statErr == nil {
 			switch {
@@ -517,7 +535,7 @@ func (s *Server) staticHandler() http.Handler {
 				w.Header().Set("Cache-Control", "no-cache")
 			case strings.HasSuffix(cleanPath, ".wasm"):
 				w.Header().Set("Content-Type", "application/wasm")
-				w.Header().Set("Cache-Control", "public, max-age=3600")
+				w.Header().Set("Cache-Control", "no-cache")
 			default:
 				w.Header().Set("Cache-Control", "public, max-age=3600")
 			}

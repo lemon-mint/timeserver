@@ -6,6 +6,7 @@ import (
 	"math"
 	"runtime"
 	"strconv"
+	"strings"
 	"syscall/js"
 )
 
@@ -23,7 +24,11 @@ func jsArgToString(v js.Value) string {
 		if math.IsNaN(f) || math.IsInf(f, 0) {
 			return ""
 		}
-		return strconv.FormatInt(int64(math.Round(f)), 10)
+		rounded := math.Round(f)
+		if rounded < float64(math.MinInt64) || rounded >= float64(math.MaxInt64) {
+			return ""
+		}
+		return strconv.FormatInt(int64(rounded), 10)
 	default:
 		return js.Global().Get("String").Invoke(v).String()
 	}
@@ -42,10 +47,36 @@ func jsValToInt64(v js.Value) (int64, bool) {
 		if math.IsNaN(f) || math.IsInf(f, 0) {
 			return 0, false
 		}
-		return int64(math.Round(f)), true
+		rounded := math.Round(f)
+		if rounded < float64(math.MinInt64) || rounded >= float64(math.MaxInt64) {
+			return 0, false
+		}
+		return int64(rounded), true
 	default:
 		n, err := parseInt64String(js.Global().Get("String").Invoke(v).String())
 		return n, err == nil
+	}
+}
+
+func jsValToFloat64(v js.Value) (float64, bool) {
+	if v.IsUndefined() || v.IsNull() {
+		return 0, false
+	}
+	switch v.Type() {
+	case js.TypeNumber:
+		f := v.Float()
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			return 0, false
+		}
+		return f, true
+	case js.TypeString:
+		f, err := strconv.ParseFloat(strings.TrimSpace(v.String()), 64)
+		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) {
+			return 0, false
+		}
+		return f, true
+	default:
+		return 0, false
 	}
 }
 
@@ -65,11 +96,25 @@ func jsComputeSample(_ js.Value, args []js.Value) any {
 			"error": "computeSample requires 4 arguments: (t0Ms, t1NsStr, t2NsStr, t3Ms)",
 		}
 	}
+	t0Ms, ok0 := jsValToFloat64(args[0])
+	if !ok0 {
+		return map[string]any{
+			"ok":    false,
+			"error": "invalid t0Ms",
+		}
+	}
+	t3Ms, ok3 := jsValToFloat64(args[3])
+	if !ok3 {
+		return map[string]any{
+			"ok":    false,
+			"error": "invalid t3Ms",
+		}
+	}
 	res := ComputeSample(
-		args[0].Float(),
+		t0Ms,
 		jsArgToString(args[1]),
 		jsArgToString(args[2]),
-		args[3].Float(),
+		t3Ms,
 	)
 	if !res.OK {
 		return map[string]any{

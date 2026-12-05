@@ -142,7 +142,7 @@
         <div class="copy-bar" role="group" aria-label="Copy current timestamp">
           <button type="button" class="pill-btn" data-copy="iso">Copy ISO-8601</button>
           <button type="button" class="pill-btn" data-copy="unixns">Copy Unix ns</button>
-          <button type="button" class="pill-btn" data-copy="gst">Copy GST timestamp</button>
+          <button type="button" class="pill-btn" data-copy="gst">Copy GST ns</button>
         </div>
       </div>
 
@@ -290,7 +290,9 @@
             <span class="legend-item"><span class="legend-dot dot-outlier" aria-hidden="true"></span>Filtered out</span>
             <span class="legend-item"><span class="legend-swatch swatch-band" aria-hidden="true"></span>Agreed range</span>
           </div>
-          <svg id="marzullo-svg" class="marzullo-svg" viewBox="0 0 640 240" role="img" aria-label="Browser sync sample intervals plot"></svg>
+          <div class="marzullo-chart-wrap">
+            <svg id="marzullo-svg" class="marzullo-svg" viewBox="0 0 640 240" role="img" aria-label="Browser sync sample intervals plot"></svg>
+          </div>
           </div>
         </div>
 

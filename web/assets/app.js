@@ -121,6 +121,22 @@
     }
   }
 
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch {
+      // Ignore storage errors when localStorage is blocked
+    }
+  }
+
   function updateThemeToggleAria(theme) {
     if (!els.themeToggle) return;
     els.themeToggle.setAttribute(
@@ -131,7 +147,7 @@
 
   function initTheme() {
     const param = new URLSearchParams(window.location.search).get('theme');
-    const saved = localStorage.getItem('gstime-theme');
+    const saved = safeGetStorage('gstime-theme');
     const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const prefersDark = mq ? mq.matches : false;
     const theme = (param === 'dark' || param === 'light') ? param : (saved || (prefersDark ? 'dark' : 'light'));
@@ -140,7 +156,7 @@
 
     if (mq && typeof mq.addEventListener === 'function') {
       mq.addEventListener('change', (e) => {
-        if (localStorage.getItem('gstime-theme')) return;
+        if (safeGetStorage('gstime-theme')) return;
         const next = e.matches ? 'dark' : 'light';
         els.html.setAttribute('data-theme', next);
         updateThemeToggleAria(next);
@@ -153,7 +169,7 @@
   function toggleTheme() {
     const next = els.html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     els.html.setAttribute('data-theme', next);
-    localStorage.setItem('gstime-theme', next);
+    safeSetStorage('gstime-theme', next);
     updateThemeToggleAria(next);
     renderEnvelope();
     renderMarzulloPlot();
@@ -190,7 +206,10 @@
         ? `WebAssembly (${mark}) · ${shortSha}`
         : `WebAssembly (${mark})`;
     } else if (state.wasmVerified === false) {
-      els.metricEngine.textContent = 'JavaScript fallback (checksum mismatch)';
+      const reason = state.wasmError === 'SHA-256 digest mismatch'
+        ? 'checksum mismatch'
+        : 'verification required';
+      els.metricEngine.textContent = `JavaScript fallback (${reason})`;
     } else {
       els.metricEngine.textContent = 'JavaScript fallback';
     }
@@ -199,9 +218,9 @@
       if (state.wasmShaActual) {
         const badge = state.wasmVerified === true
           ? 'verified against /wasm.sha256'
-          : state.wasmVerified === false
+          : state.wasmError === 'SHA-256 digest mismatch'
             ? 'checksum mismatch with /wasm.sha256, skipped'
-            : '/wasm.sha256 not available';
+            : '/wasm.sha256 missing or invalid, skipped';
         els.wasmShaFull.textContent = `${state.wasmShaActual} (${badge})`;
       } else {
         els.wasmShaFull.textContent = state.wasmError
@@ -230,19 +249,32 @@
       }
 
       const buf = await wasmRes.arrayBuffer();
-      if (window.crypto && window.crypto.subtle) {
-        const digest = await window.crypto.subtle.digest('SHA-256', buf);
-        state.wasmShaActual = toHex(digest);
-        if (state.wasmShaExpected) {
-          state.wasmVerified = state.wasmShaActual === state.wasmShaExpected;
-          if (!state.wasmVerified) {
-            state.wasmError = 'SHA-256 digest mismatch';
-            state.wasmReady = false;
-            updateEngineBadge();
-            showToast('Module checksum mismatch, using JavaScript fallback');
-            return false;
-          }
-        }
+      if (!window.crypto || !window.crypto.subtle) {
+        state.wasmVerified = false;
+        state.wasmError = 'Web Crypto API unavailable for SHA-256 verification';
+        state.wasmReady = false;
+        updateEngineBadge();
+        return false;
+      }
+
+      const digest = await window.crypto.subtle.digest('SHA-256', buf);
+      state.wasmShaActual = toHex(digest);
+
+      if (!state.wasmShaExpected || !/^[0-9a-f]{64}$/.test(state.wasmShaExpected)) {
+        state.wasmVerified = false;
+        state.wasmError = 'Expected SHA-256 digest missing or malformed';
+        state.wasmReady = false;
+        updateEngineBadge();
+        return false;
+      }
+
+      state.wasmVerified = state.wasmShaActual === state.wasmShaExpected;
+      if (!state.wasmVerified) {
+        state.wasmError = 'SHA-256 digest mismatch';
+        state.wasmReady = false;
+        updateEngineBadge();
+        showToast('Module checksum mismatch, using JavaScript fallback');
+        return false;
       }
 
       if (typeof window.Go !== 'function') {
@@ -765,14 +797,14 @@
   }
 
   function applySquircleClip(el) {
-    const rect = el.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+    if (window.CSS && CSS.supports && CSS.supports('corner-shape', 'superellipse(1.5)')) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
     if (w < 2 || h < 2) return;
     const cs = window.getComputedStyle(el);
     const rawRadius = parseFloat(cs.borderTopLeftRadius) || 0;
     const isPill = rawRadius >= Math.min(w, h) / 2;
-    const r = isPill ? Math.min(w, h) / 2 : Math.min(rawRadius * 1.24, w / 2, h / 2);
+    const r = isPill ? Math.min(w, h) / 2 : Math.min(rawRadius, w / 2, h / 2);
     const d = buildSuperellipseRectPathAt(0, 0, w, h, r, 4.8, 10);
     if (d) el.style.clipPath = `path("${d}")`;
   }
@@ -791,7 +823,8 @@
   }
 
   function initSquircleSurfaces() {
-    const targets = document.querySelectorAll('.clock-stage, .surface, .world-tile, .eval-pane, .primary-pill');
+    if (window.CSS && CSS.supports && CSS.supports('corner-shape', 'superellipse(1.5)')) return;
+    const targets = document.querySelectorAll('.clock-stage, .surface, .eval-pane');
     targets.forEach((el) => observeSquircle(el));
   }
 
@@ -834,9 +867,9 @@
     svg.replaceChildren();
 
     const isDark = els.html.getAttribute('data-theme') === 'dark';
-    const ink = isDark ? '#F1F3F4' : '#1F1F1F';
-    const muted = isDark ? '#9AA0A6' : '#5F6368';
-    const track = isDark ? 'rgba(241,243,244,0.10)' : 'rgba(31,31,31,0.08)';
+    const ink = 'var(--ink-primary)';
+    const muted = 'var(--ink-secondary)';
+    const track = 'var(--border-hairline)';
 
     if (!b.anchored) {
       svg.appendChild(svgEl('line', { x1: 56, y1: 102, x2: 824, y2: 102, stroke: track, 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
@@ -955,9 +988,8 @@
     const svg = els.marzulloSvg;
     svg.replaceChildren();
 
-    const isDark = els.html.getAttribute('data-theme') === 'dark';
-    const muted = isDark ? '#9AA0A6' : '#5F6368';
-    const track = isDark ? 'rgba(241,243,244,0.10)' : 'rgba(31,31,31,0.08)';
+    const muted = 'var(--ink-secondary)';
+    const track = 'var(--border-hairline)';
 
     const samples = state.samples;
     if (!samples.length) {
@@ -1004,8 +1036,9 @@
       x1: cx, y1: 22, x2: cx, y2: 208,
       stroke: 'var(--svg-blue)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
     }));
+    const labelX = Math.max(padL + 42, Math.min(640 - padR - 42, cx));
     svg.appendChild(svgEl('text', {
-      x: cx, y: 12, fill: 'var(--svg-blue)', 'font-size': 11, 'font-weight': 500, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace'
+      x: labelX, y: 12, fill: 'var(--svg-blue)', 'font-size': 11, 'font-weight': 500, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace'
     }, `${state.offsetMs.toFixed(2)} ms`));
 
     // Plot each sample interval
@@ -1040,10 +1073,13 @@
   /* ------------------------------------------------------------------------
      Interactive Causality Evaluator (Server + Client Go WASM)
      ------------------------------------------------------------------------ */
+  let assureSeq = 0;
+  let assureAbortController = null;
+
   function decisionTone(decision) {
-    const d = String(decision || '').toLowerCase();
-    if (d.includes('yes') || d === 'true' || d === 'certain_yes') return 'yes';
-    if (d.includes('no') || d === 'false' || d === 'certain_no') return 'no';
+    const d = String(decision || '').trim().toLowerCase();
+    if (d === 'certainyes' || d === 'certain_yes' || d === 'yes' || d === 'true' || d.startsWith('yes ')) return 'yes';
+    if (d === 'certainno' || d === 'certain_no' || d === 'no' || d === 'false' || d.startsWith('no ')) return 'no';
     return 'unknown';
   }
 
@@ -1055,6 +1091,10 @@
   }
 
   function evalLocalCausality(predicate, targetNs, bounds) {
+    if (!bounds.anchored) {
+      return { decision: 'Unknown', engine: state.wasmReady ? 'WebAssembly' : 'JavaScript' };
+    }
+
     if (state.wasmReady && window.gstimeWasm && typeof window.gstimeWasm.evaluateAssure === 'function') {
       try {
         // EvaluateAssure expects POSIX Unix nanoseconds for clientNowNsStr and converts via leap history in fallback mode.
@@ -1089,10 +1129,6 @@
       }
     }
 
-    if (!bounds.anchored) {
-      return { decision: 'Unknown', engine: 'JavaScript' };
-    }
-
     // Strict GSTimeAssure tri-state interval semantics:
     // After(target): CertainYes iff earliest > target; CertainNo iff latest <= target; else Unknown
     // Before(target): CertainYes iff latest < target; CertainNo iff earliest >= target; else Unknown
@@ -1124,6 +1160,13 @@
       return;
     }
 
+    const seq = ++assureSeq;
+    if (assureAbortController) {
+      assureAbortController.abort();
+    }
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    assureAbortController = controller;
+
     const pred = state.predicate;
     const bounds = getEndToEndBoundsNs();
 
@@ -1141,9 +1184,14 @@
     els.serverDecision.setAttribute('data-decision', 'idle');
     try {
       const url = `/api/v1/assure/${pred}?ts=${encodeURIComponent(targetNs.toString())}`;
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      });
+      if (seq !== assureSeq) return;
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (seq !== assureSeq) return;
       const rawDecision = data.decision || 'Unknown';
       const label = formatDecisionLabel(rawDecision);
       const boundsText = data.hasInterval && data.intervalEarliestNs && data.intervalLatestNs
@@ -1153,11 +1201,17 @@
       els.serverDecision.setAttribute('data-decision', decisionTone(label));
       els.serverBounds.textContent = `Server window: ${boundsText}`;
     } catch (err) {
+      if (seq !== assureSeq || (err && err.name === 'AbortError')) return;
       els.serverDecision.textContent = 'Unavailable';
       els.serverDecision.setAttribute('data-decision', 'unknown');
       els.serverBounds.textContent = `Could not reach /api/v1/assure/${pred} (${err.message})`;
     } finally {
-      igniteEvalPanes();
+      if (assureAbortController === controller) {
+        assureAbortController = null;
+      }
+      if (seq === assureSeq) {
+        igniteEvalPanes();
+      }
     }
   }
 
@@ -1300,6 +1354,7 @@
         els.envEstimate.textContent = b.estimate !== null ? b.estimate.toString() : 'Not locked';
         els.envLatest.textContent = 'Not locked';
       }
+      els.envWatermark.textContent = b.watermark !== null ? b.watermark.toString() : 'Not available';
     }
 
     window.requestAnimationFrame(paintClock);
@@ -1380,6 +1435,12 @@
         const code = $(btn.dataset.target);
         if (code) copyText(code.textContent.trim(), 'command');
       });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && performance.now() - state.syncedAtPerf > RESYNC_INTERVAL_MS) {
+        runSyncBurst();
+      }
     });
   }
 

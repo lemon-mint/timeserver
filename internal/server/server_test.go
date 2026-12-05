@@ -62,6 +62,7 @@ func newTestFixture(t *testing.T, synced bool) (*Server, *clock.SimulatedRawCloc
 		"gstime.wasm": {Data: []byte{0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00}},
 		"wasm.sha256": {Data: []byte("deadbeef  gstime.wasm\n")},
 		"app.js":      {Data: []byte("console.log('ok');")},
+		"assets/style.css": {Data: []byte("body{}")},
 	}
 
 	srv := New(Options{
@@ -83,6 +84,8 @@ func assertSecurityHeaders(t *testing.T, resp *http.Response) {
 		"Cross-Origin-Embedder-Policy": "require-corp",
 		"Cross-Origin-Resource-Policy": "same-origin",
 		"X-Content-Type-Options":       "nosniff",
+		"Referrer-Policy":              "no-referrer",
+		"X-Frame-Options":              "DENY",
 	}
 	for k, v := range want {
 		if got := resp.Header.Get(k); got != v {
@@ -179,6 +182,7 @@ func TestEndpointsUnanchored(t *testing.T) {
 	}
 	if gs.GSTime.Status != "UNANCHORED" || gs.GSTime.HasInterval || gs.GSTime.HasPastWatermark {
 		t.Fatalf("unexpected unanchored gstime response: %+v", gs.GSTime)
+	}
 	if gs.GSTime.HasPublicInterval || gs.GSTime.PublicCenterNs != "" {
 		t.Fatalf("expected empty publicCenterNs and hasPublicInterval=false when unanchored, got %+v", gs.GSTime)
 	}
@@ -187,7 +191,6 @@ func TestEndpointsUnanchored(t *testing.T) {
 	}
 	if gs.GSTime.SymmetricEpsilonNs != "" {
 		t.Fatalf("expected empty symmetricEpsilonNs when unanchored, got %q", gs.GSTime.SymmetricEpsilonNs)
-	}
 	}
 	if len(gs.Sources) != 4 {
 		t.Fatalf("len(Sources) = %d, want 4", len(gs.Sources))
@@ -384,7 +387,7 @@ func TestStaticAssetsHeaders(t *testing.T) {
 		t.Fatalf("GET / Cache-Control = %q, want no-cache", got)
 	}
 
-	// .wasm -> Content-Type: application/wasm, Cache-Control: public, max-age=3600
+	// .wasm -> Content-Type: application/wasm, Cache-Control: no-cache
 	respWasm, err := http.Get(ts.URL + "/gstime.wasm")
 	if err != nil {
 		t.Fatalf("GET /gstime.wasm error = %v", err)
@@ -394,8 +397,8 @@ func TestStaticAssetsHeaders(t *testing.T) {
 	if got := respWasm.Header.Get("Content-Type"); got != "application/wasm" {
 		t.Fatalf("GET /gstime.wasm Content-Type = %q, want application/wasm", got)
 	}
-	if got := respWasm.Header.Get("Cache-Control"); got != "public, max-age=3600" {
-		t.Fatalf("GET /gstime.wasm Cache-Control = %q, want public, max-age=3600", got)
+	if got := respWasm.Header.Get("Cache-Control"); got != "no-cache" {
+		t.Fatalf("GET /gstime.wasm Cache-Control = %q, want no-cache", got)
 	}
 
 	// .js -> Cache-Control: public, max-age=3600
@@ -409,7 +412,7 @@ func TestStaticAssetsHeaders(t *testing.T) {
 		t.Fatalf("GET /app.js Cache-Control = %q, want public, max-age=3600", got)
 	}
 
-	// /wasm.sha256 -> Cache-Control: no-cache
+	// /wasm.sha256 -> Cache-Control: no-cache and dynamically matches gstime.wasm digest
 	respSha, err := http.Get(ts.URL + "/wasm.sha256")
 	if err != nil {
 		t.Fatalf("GET /wasm.sha256 error = %v", err)
@@ -421,6 +424,24 @@ func TestStaticAssetsHeaders(t *testing.T) {
 	}
 	if got := respSha.Header.Get("Cache-Control"); got != "no-cache" {
 		t.Fatalf("GET /wasm.sha256 Cache-Control = %q, want no-cache", got)
+	}
+	shaBuf := make([]byte, 256)
+	shaN, _ := respSha.Body.Read(shaBuf)
+	wantSum := sha256.Sum256([]byte{0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00})
+	wantShaBody := hex.EncodeToString(wantSum[:]) + "  gstime.wasm\n"
+	if got := string(shaBuf[:shaN]); got != wantShaBody {
+		t.Fatalf("GET /wasm.sha256 body = %q, want %q", got, wantShaBody)
+	}
+
+	// Directory listing blocked -> /assets/ returns 404
+	respDir, err := http.Get(ts.URL + "/assets/")
+	if err != nil {
+		t.Fatalf("GET /assets/ error = %v", err)
+	}
+	defer respDir.Body.Close()
+	assertSecurityHeaders(t, respDir)
+	if respDir.StatusCode != http.StatusNotFound {
+		t.Fatalf("GET /assets/ status = %d, want 404", respDir.StatusCode)
 	}
 
 	// Missing .wasm -> 404 without public cache or application/wasm
@@ -437,5 +458,19 @@ func TestStaticAssetsHeaders(t *testing.T) {
 	}
 	if got := respMissing.Header.Get("Content-Type"); got == "application/wasm" {
 		t.Fatalf("GET /missing.wasm Content-Type = %q, must not be application/wasm", got)
+	}
+
+	// /wasm.sha256 returns 404 when server has no wasmSHA256
+	emptySrv := New(Options{StaticFS: fstest.MapFS{}})
+	emptyTS := httptest.NewServer(emptySrv.Handler())
+	defer emptyTS.Close()
+	respNoSha, err := http.Get(emptyTS.URL + "/wasm.sha256")
+	if err != nil {
+		t.Fatalf("GET /wasm.sha256 (empty) error = %v", err)
+	}
+	defer respNoSha.Body.Close()
+	assertSecurityHeaders(t, respNoSha)
+	if respNoSha.StatusCode != http.StatusNotFound {
+		t.Fatalf("GET /wasm.sha256 (empty) status = %d, want 404", respNoSha.StatusCode)
 	}
 }

@@ -186,13 +186,35 @@ func ComputeSample(t0Ms float64, t1NsStr, t2NsStr string, t3Ms float64) SampleRe
 		return SampleResult{OK: false, Error: "invalid t2NsStr"}
 	}
 
-	offsetNs := avgInt64(t1-t0, t2-t3)
-	serverProcNs := t2 - t1
-	rttNs := (t3 - t0) - serverProcNs
+	d1, ok := checkedSubInt64(t1, t0)
+	if !ok {
+		return SampleResult{OK: false, Error: "timestamp delta overflow"}
+	}
+	d2, ok := checkedSubInt64(t2, t3)
+	if !ok {
+		return SampleResult{OK: false, Error: "timestamp delta overflow"}
+	}
+	offsetNs := avgInt64(d1, d2)
+
+	serverProcNs, ok := checkedSubInt64(t2, t1)
+	if !ok {
+		return SampleResult{OK: false, Error: "timestamp delta overflow"}
+	}
+	elapsedNs, ok := checkedSubInt64(t3, t0)
+	if !ok {
+		return SampleResult{OK: false, Error: "timestamp delta overflow"}
+	}
+	rttNs, ok := checkedSubInt64(elapsedNs, serverProcNs)
+	if !ok {
+		return SampleResult{OK: false, Error: "timestamp delta overflow"}
+	}
 	if rttNs < 0 {
 		rttNs = 0
 	}
-	errorNs := rttNs / 2
+	errorNs, ok := ceilHalfWidth(0, rttNs)
+	if !ok {
+		return SampleResult{OK: false, Error: "rtt error bound overflow"}
+	}
 
 	return SampleResult{
 		OffsetNs:     offsetNs,

@@ -200,7 +200,7 @@ sudo systemctl enable --now timeserver.service
 
 ## 4. Reverse Proxy Headers & WASM Delivery
 
-`timeserver` emits cross-origin isolation headers so browsers expose high-resolution timers (`performance.now()`), and serves `/gstime.wasm` with `application/wasm` for streaming compilation (`WebAssembly.instantiateStreaming`).
+`timeserver` emits cross-origin isolation headers so browsers expose high-resolution timers (`performance.now()`), and serves `/gstime.wasm` with `application/wasm` for client-side SHA-256 verification and instantiation (`WebAssembly.instantiate`).
 
 When placing Nginx, Envoy, or Caddy in front of `timeserver`, ensure:
 
@@ -214,6 +214,10 @@ When placing Nginx, Envoy, or Caddy in front of `timeserver`, ensure:
 ### Nginx Example
 
 ```nginx
+# timeserver already emits COOP, COEP, CORP, X-Frame-Options, Referrer-Policy,
+# X-Content-Type-Options, and Cache-Control. Pass them through without duplicating
+# them via add_header (if overriding any header, strip the upstream copy with
+# proxy_hide_header first).
 server {
     listen 443 ssl http2;
     server_name time.example.com;
@@ -222,25 +226,20 @@ server {
         proxy_pass http://127.0.0.1:8080;
         proxy_buffering off;
         proxy_cache off;
-        add_header Cache-Control "no-store" always;
-        add_header Cross-Origin-Opener-Policy "same-origin" always;
-        add_header Cross-Origin-Embedder-Policy "require-corp" always;
-        add_header Cross-Origin-Resource-Policy "same-origin" always;
     }
 
     location = /gstime.wasm {
         proxy_pass http://127.0.0.1:8080;
-        default_type application/wasm;
-        add_header Cross-Origin-Opener-Policy "same-origin" always;
-        add_header Cross-Origin-Embedder-Policy "require-corp" always;
-        add_header Cross-Origin-Resource-Policy "same-origin" always;
+        proxy_cache off;
+    }
+
+    location = /wasm.sha256 {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_cache off;
     }
 
     location / {
         proxy_pass http://127.0.0.1:8080;
-        add_header Cross-Origin-Opener-Policy "same-origin" always;
-        add_header Cross-Origin-Embedder-Policy "require-corp" always;
-        add_header Cross-Origin-Resource-Policy "same-origin" always;
     }
 }
 ```

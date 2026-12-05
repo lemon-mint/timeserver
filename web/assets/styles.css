@@ -230,6 +230,7 @@ html[data-theme="dark"][data-state="unanchored"] {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -252,6 +253,7 @@ html[data-theme="dark"] input:focus-visible {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: var(--text-body);
   line-height: 1.5;
@@ -545,6 +547,9 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .pill-btn {
   position: relative;
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-hairline);
@@ -577,18 +582,22 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 /* Main Page Container */
 .page {
+  width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 24px 88px;
   display: flex;
   flex-direction: column;
   gap: 56px;
+  min-width: 0;
 }
 
 /* ==========================================================================
    Opening Viewport: Multi-Layered Luminous Clock Stage
    ========================================================================== */
 .halo-stage {
+  width: 100%;
+  min-width: 0;
   filter:
     drop-shadow(0 18px 34px var(--underglow-a))
     drop-shadow(0 28px 54px var(--underglow-b));
@@ -636,7 +645,8 @@ html[data-theme="dark"] .clock-stage {
 }
 
 html[data-theme="dark"] .energy-horizon {
-  opacity: 0.94;
+  height: 54%;
+  opacity: 0.52;
   filter: blur(12px);
 }
 
@@ -771,7 +781,7 @@ html[data-theme="dark"] .tz-select {
 }
 
 html[data-theme="dark"] .clock-hms {
-  text-shadow: 0 4px 36px rgba(138, 168, 255, 0.26);
+  text-shadow: 0 2px 16px rgba(7, 12, 27, 0.65), 0 4px 36px rgba(138, 168, 255, 0.26);
 }
 
 .clock-ms {
@@ -787,6 +797,12 @@ html[data-theme="dark"] .clock-hms {
   color: var(--ink-secondary);
   margin-left: 12px;
   letter-spacing: 0.02em;
+}
+
+html[data-theme="dark"] .clock-ms,
+html[data-theme="dark"] .clock-ampm {
+  color: rgba(242, 245, 252, 0.84);
+  text-shadow: 0 2px 16px rgba(7, 12, 27, 0.65);
 }
 
 /* Layer 4: Hue-Shifted Chromatic Spectrum Ribbon */
@@ -869,6 +885,8 @@ html[data-state="syncing"] .status-dot {
 
 /* Sections */
 .section {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -897,6 +915,8 @@ html[data-state="syncing"] .status-dot {
 
 /* Floating Bento Surfaces (Pure White / Translucent Glass + Luminous Underglow) */
 .halo-surface {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   filter:
@@ -914,6 +934,8 @@ html[data-state="syncing"] .status-dot {
 .surface {
   position: relative;
   flex: 1;
+  width: 100%;
+  min-width: 0;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-surface);
@@ -967,13 +989,13 @@ html[data-theme="dark"] .surface {
 }
 
 .swatch-client {
-  background: linear-gradient(135deg, rgba(0, 194, 255, 0.35), rgba(75, 232, 216, 0.32));
-  border: 1.5px solid #00C2FF;
+  background: linear-gradient(135deg, rgba(56, 212, 255, 0.26), rgba(75, 232, 216, 0.26));
+  border: 1.5px solid #38D4FF;
 }
 
 .swatch-server {
-  background: linear-gradient(135deg, rgba(28, 117, 246, 0.36), rgba(143, 168, 255, 0.42));
-  border: 1.5px solid #6C8CFF;
+  background: linear-gradient(135deg, rgba(143, 150, 255, 0.36), rgba(143, 168, 255, 0.42));
+  border: 1.5px solid #8F96FF;
 }
 
 .swatch-watermark {
@@ -1005,6 +1027,7 @@ html[data-theme="dark"] .surface {
 
 .envelope-chart-wrap {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
 }
 
@@ -1189,6 +1212,7 @@ html[data-theme="dark"] .decision-pill[data-decision="unknown"] {
 
 .world-tile-wrap {
   display: flex;
+  min-width: 0;
   filter:
     drop-shadow(0 8px 18px var(--surface-halo-a))
     drop-shadow(0 16px 32px var(--surface-halo-b));
@@ -1210,6 +1234,7 @@ html[data-theme="dark"] .decision-pill[data-decision="unknown"] {
   appearance: none;
   text-align: left;
   width: 100%;
+  min-width: 0;
   padding: 18px 20px;
   border-radius: var(--radius-surface);
   corner-shape: superellipse(1.5);
@@ -1244,11 +1269,16 @@ html[data-theme="dark"] .world-tile {
 .world-city {
   font-size: var(--text-body);
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .world-offset {
   font-size: var(--text-sm);
   color: var(--ink-secondary);
+  flex-shrink: 0;
 }
 
 .world-time {
@@ -1289,6 +1319,12 @@ html[data-theme="dark"] .world-tile {
 .subhead-meta {
   font-size: var(--text-sm);
   color: var(--ink-secondary);
+}
+
+.marzullo-chart-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .marzullo-svg {
@@ -1336,18 +1372,21 @@ html[data-theme="dark"] .world-tile {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  min-width: 0;
 }
 
 .code-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .code-row {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .code-meta {
@@ -1365,6 +1404,8 @@ html[data-theme="dark"] .world-tile {
 
 .code-row pre {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   padding: 14px 16px;
   border-radius: var(--radius-input);
   background-color: var(--bg-page);
@@ -1444,11 +1485,9 @@ html[data-theme="dark"] .doc-links a {
 @keyframes horizonBreathe {
   0% {
     transform: rotate(-1.6deg) translate3d(0, -1.5%, 0) scaleY(1);
-    opacity: 0.72;
   }
   100% {
     transform: rotate(-1.1deg) translate3d(0, 1.5%, 0) scaleY(1.06);
-    opacity: 0.90;
   }
 }
 
@@ -1599,10 +1638,10 @@ html[data-theme="dark"] .doc-links a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .sources-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .causality-results {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1664,8 +1703,8 @@ html[data-theme="dark"] .doc-links a {
     opacity: 0.62;
   }
   html[data-theme="dark"] .energy-horizon {
-    height: 52%;
-    opacity: 0.88;
+    height: 48%;
+    opacity: 0.52;
   }
   .clock-stage-top {
     gap: 10px;
@@ -1683,6 +1722,7 @@ html[data-theme="dark"] .doc-links a {
     font-size: 0.8125rem;
     color: var(--ink-primary);
     opacity: 0.76;
+    white-space: nowrap;
   }
   .copy-bar {
     display: grid;
@@ -1692,7 +1732,7 @@ html[data-theme="dark"] .doc-links a {
   }
   .copy-bar .pill-btn {
     padding: 7px 6px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     justify-content: center;
     text-align: center;
     white-space: nowrap;
@@ -1703,19 +1743,28 @@ html[data-theme="dark"] .doc-links a {
     padding: 10px 0 12px;
   }
   .clock-hms {
-    font-size: clamp(2.55rem, 12.6vw, 3.6rem);
+    font-size: clamp(2.35rem, 11.5vw, 3.4rem);
   }
   .clock-ms {
-    font-size: clamp(1.2rem, 5.6vw, 1.75rem);
+    font-size: clamp(1.1rem, 5vw, 1.6rem);
+  }
+  .clock-ampm {
+    margin-left: 6px;
+    font-size: 0.95rem;
   }
   .energy-spectrum-bar {
     margin: 0 -16px -16px;
   }
   .assurance-strip {
     margin: 0 -16px;
-    padding: 14px 16px 16px;
+    padding: 16px 16px 18px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 14px;
+    gap: 14px 16px;
+  }
+  .assurance-strip .metric-cell:nth-child(5) {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
   }
   .metric-label {
     font-size: 0.75rem;
@@ -1729,8 +1778,14 @@ html[data-theme="dark"] .doc-links a {
     padding: 18px 16px;
     border-radius: 22px;
   }
+  .envelope-svg {
+    min-width: 520px;
+  }
+  .marzullo-svg {
+    min-width: 460px;
+  }
   .envelope-readouts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .causality-controls {
@@ -1739,7 +1794,9 @@ html[data-theme="dark"] .doc-links a {
     gap: 10px;
   }
   .causality-controls .segmented {
-    align-self: flex-start;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .input-group {
     flex: none;
@@ -1780,7 +1837,7 @@ html[data-theme="dark"] .doc-links a {
   .world-time {
     font-size: 1.25rem;
   }
-  .world-tz,
+  .world-offset,
   .world-date {
     font-size: 0.75rem;
   }
@@ -1827,8 +1884,8 @@ html[data-theme="dark"] .doc-links a {
     font-size: 0.78rem;
   }
   .copy-bar .pill-btn {
-    font-size: 0.65rem;
-    padding: 7px 3px;
+    font-size: 0.75rem;
+    padding: 7px 4px;
     letter-spacing: -0.015em;
   }
 }
