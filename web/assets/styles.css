@@ -614,7 +614,8 @@ html[data-theme="dark"] .icon-moon { display: none; }
   display: flex;
   flex-direction: column;
   gap: 22px;
-  overflow: hidden;
+  overflow: clip;
+  contain: paint;
   box-shadow: inset 0 1px 0 var(--rim-top);
   transition: border-color 360ms var(--ease-float);
 }
@@ -1743,10 +1744,10 @@ html[data-theme="dark"] .doc-links a {
     padding: 10px 0 12px;
   }
   .clock-hms {
-    font-size: clamp(2.35rem, 11.5vw, 3.4rem);
+    font-size: clamp(2.25rem, 11vw, 4.5rem);
   }
   .clock-ms {
-    font-size: clamp(1.1rem, 5vw, 1.6rem);
+    font-size: clamp(1.1rem, 4.8vw, 2rem);
   }
   .clock-ampm {
     margin-left: 6px;
@@ -1778,11 +1779,9 @@ html[data-theme="dark"] .doc-links a {
     padding: 18px 16px;
     border-radius: 22px;
   }
-  .envelope-svg {
-    min-width: 520px;
-  }
+  .envelope-svg,
   .marzullo-svg {
-    min-width: 460px;
+    min-width: 0;
   }
   .envelope-readouts {
     grid-template-columns: minmax(0, 1fr);
@@ -1887,5 +1886,65 @@ html[data-theme="dark"] .doc-links a {
     font-size: 0.75rem;
     padding: 7px 4px;
     letter-spacing: -0.015em;
+  }
+}
+
+@media (max-width: 359px) {
+  .topbar-inner {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 0.875rem;
+  }
+  .brand-emblem {
+    width: 20px;
+    height: 20px;
+  }
+  .brand-wordmark {
+    font-size: 0.875rem;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .seg-btn {
+    padding: 3px 6px;
+    font-size: 0.72rem;
+  }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .topbar-actions .primary-pill {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+  .topbar-actions .resync-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .tz-select {
+    padding: 5px 24px 5px 10px;
+    font-size: 0.74rem;
+  }
+  .clock-date {
+    font-size: 0.72rem;
+  }
+  .copy-bar .pill-btn {
+    font-size: 0.68rem;
+    padding: 6px 3px;
+    letter-spacing: -0.02em;
+  }
+  .clock-hms {
+    font-size: clamp(1.9rem, 10.5vw, 2.4rem);
+  }
+  .clock-ms {
+    font-size: clamp(0.95rem, 4.5vw, 1.25rem);
+  }
+  .clock-ampm {
+    margin-left: 4px;
+    font-size: 0.82rem;
   }
 }

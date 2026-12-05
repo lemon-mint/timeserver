@@ -866,24 +866,29 @@
     const svg = els.envelopeSvg;
     svg.replaceChildren();
 
+    const wrapW = svg.parentElement ? svg.parentElement.clientWidth : 880;
+    const compact = wrapW > 0 && wrapW < 520;
+    const vbW = compact ? 420 : 880;
+    const vbH = compact ? 172 : 180;
+    svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+
     const isDark = els.html.getAttribute('data-theme') === 'dark';
     const ink = 'var(--ink-primary)';
     const muted = 'var(--ink-secondary)';
     const track = 'var(--border-hairline)';
+    const padX = compact ? 20 : 56;
+    const width = vbW - padX * 2;
+    const midX = padX + width / 2;
 
     if (!b.anchored) {
-      svg.appendChild(svgEl('line', { x1: 56, y1: 102, x2: 824, y2: 102, stroke: track, 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+      svg.appendChild(svgEl('line', { x1: padX, y1: 102, x2: vbW - padX, y2: 102, stroke: track, 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
       svg.appendChild(svgEl('text', {
-        x: 440, y: 88, fill: 'var(--svg-red)', 'font-size': 13, 'font-weight': 500, 'text-anchor': 'middle'
-      }, 'Waiting for enough upstream time sources to lock on'));
+        x: midX, y: 88, fill: 'var(--svg-red)', 'font-size': compact ? 12 : 13, 'font-weight': 500, 'text-anchor': 'middle'
+      }, compact ? 'Waiting for upstream time lock' : 'Waiting for enough upstream time sources to lock on'));
       return;
     }
 
-    const padX = 56;
-    const width = 880 - padX * 2;
-    const midX = padX + width / 2;
     const maxSpanMs = Math.max(b.totalErrMs * 1.65, 0.25);
-
     const xOf = (deltaMs) => midX + (deltaMs / maxSpanMs) * (width / 2);
 
     // Super-Gaussian optical intensity profile I(t) = exp(-0.5 * |(t - mu) / sigma|^2.4)
@@ -896,7 +901,7 @@
     svg.appendChild(defs);
 
     const baseY = 112;
-    const peakH = 66;
+    const peakH = compact ? 58 : 66;
     const sigma = Math.max(b.totalErrMs * 0.56, 0.08);
     const gaussPts = [];
     const gaussSteps = 72;
@@ -949,12 +954,13 @@
     if (b.watermark !== null && b.estimate !== null) {
       const wmDeltaMs = Math.max(-maxSpanMs * 0.96, Math.min(0, Number(b.watermark - b.estimate) / NS_PER_MS));
       const wmX = xOf(wmDeltaMs);
+      const wmLabelX = Math.max(padX + (compact ? 46 : 48), Math.min(vbW - padX - 48, wmX));
       svg.appendChild(svgEl('line', {
         x1: wmX, y1: 48, x2: wmX, y2: 128,
         stroke: 'var(--svg-violet)', 'stroke-width': 2, 'stroke-dasharray': '4 3'
       }));
       svg.appendChild(svgEl('text', {
-        x: wmX, y: 36, fill: 'var(--svg-violet)', 'font-size': 12, 'font-weight': 500, 'text-anchor': 'middle'
+        x: wmLabelX, y: 36, fill: 'var(--svg-violet)', 'font-size': compact ? 11 : 12, 'font-weight': 500, 'text-anchor': 'middle'
       }, 'Safe past mark'));
     }
 
@@ -968,19 +974,28 @@
     }));
 
     // Leader ticks + non-colliding boundary labels
+    const fontSize = compact ? 11 : 12;
     svg.appendChild(svgEl('line', { x1: totalLeft, y1: 112, x2: totalLeft, y2: 130, stroke: muted, 'stroke-width': 1 }));
     svg.appendChild(svgEl('text', {
-      x: totalLeft - 6, y: 146, fill: muted, 'font-size': 12, 'text-anchor': 'end'
-    }, `Earliest (-${b.totalErrMs.toFixed(2)} ms)`));
+      x: compact ? padX : totalLeft - 6,
+      y: 148,
+      fill: muted,
+      'font-size': fontSize,
+      'text-anchor': compact ? 'start' : 'end'
+    }, compact ? `-${b.totalErrMs.toFixed(2)} ms` : `Earliest (-${b.totalErrMs.toFixed(2)} ms)`));
 
     svg.appendChild(svgEl('text', {
-      x: midX, y: 146, fill: ink, 'font-size': 12, 'font-weight': 500, 'text-anchor': 'middle'
-    }, 'Current time'));
+      x: midX, y: 148, fill: ink, 'font-size': fontSize, 'font-weight': 500, 'text-anchor': 'middle'
+    }, compact ? 'Now' : 'Current time'));
 
     svg.appendChild(svgEl('line', { x1: totalRight, y1: 112, x2: totalRight, y2: 130, stroke: muted, 'stroke-width': 1 }));
     svg.appendChild(svgEl('text', {
-      x: totalRight + 6, y: 146, fill: muted, 'font-size': 12, 'text-anchor': 'start'
-    }, `Latest (+${b.totalErrMs.toFixed(2)} ms)`));
+      x: compact ? vbW - padX : totalRight + 6,
+      y: 148,
+      fill: muted,
+      'font-size': fontSize,
+      'text-anchor': compact ? 'end' : 'start'
+    }, compact ? `+${b.totalErrMs.toFixed(2)} ms` : `Latest (+${b.totalErrMs.toFixed(2)} ms)`));
   }
 
   function renderMarzulloPlot() {
@@ -988,13 +1003,19 @@
     const svg = els.marzulloSvg;
     svg.replaceChildren();
 
+    const wrapW = svg.parentElement ? svg.parentElement.clientWidth : 640;
+    const compact = wrapW > 0 && wrapW < 460;
+    const vbW = compact ? 360 : 640;
+    const vbH = 240;
+    svg.setAttribute('viewBox', `0 0 ${vbW} ${vbH}`);
+
     const muted = 'var(--ink-secondary)';
     const track = 'var(--border-hairline)';
 
     const samples = state.samples;
     if (!samples.length) {
       svg.appendChild(svgEl('text', {
-        x: 320, y: 120, fill: muted, 'font-size': 13, 'text-anchor': 'middle'
+        x: vbW / 2, y: 120, fill: muted, 'font-size': compact ? 12 : 13, 'text-anchor': 'middle'
       }, 'Collecting sync samples...'));
       els.marzulloSummary.textContent = '0 samples';
       return;
@@ -1013,9 +1034,9 @@
     const domMin = minVal - span * 0.12;
     const domMax = maxVal + span * 0.12;
 
-    const padL = 44;
-    const padR = 24;
-    const plotW = 640 - padL - padR;
+    const padL = compact ? 32 : 44;
+    const padR = compact ? 14 : 24;
+    const plotW = vbW - padL - padR;
     const xOf = (v) => padL + ((v - domMin) / (domMax - domMin)) * plotW;
 
     // Converged confidence band
@@ -1036,7 +1057,7 @@
       x1: cx, y1: 22, x2: cx, y2: 208,
       stroke: 'var(--svg-blue)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
     }));
-    const labelX = Math.max(padL + 42, Math.min(640 - padR - 42, cx));
+    const labelX = Math.max(padL + 38, Math.min(vbW - padR - 38, cx));
     svg.appendChild(svgEl('text', {
       x: labelX, y: 12, fill: 'var(--svg-blue)', 'font-size': 11, 'font-weight': 500, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace'
     }, `${state.offsetMs.toFixed(2)} ms`));
@@ -1050,7 +1071,7 @@
       const color = ok ? 'var(--svg-emerald)' : 'var(--svg-red)';
 
       svg.appendChild(svgEl('text', {
-        x: 12, y: y + 4, fill: muted, 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace'
+        x: compact ? 6 : 12, y: y + 4, fill: muted, 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace'
       }, `#${i + 1}`));
 
       const x1 = xOf(s.low);
@@ -1065,9 +1086,9 @@
     }
 
     // Bottom axis
-    svg.appendChild(svgEl('line', { x1: padL, y1: 210, x2: 640 - padR, y2: 210, stroke: track, 'stroke-width': 1 }));
+    svg.appendChild(svgEl('line', { x1: padL, y1: 210, x2: vbW - padR, y2: 210, stroke: track, 'stroke-width': 1 }));
     svg.appendChild(svgEl('text', { x: padL, y: 228, fill: muted, 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace' }, `${domMin.toFixed(1)} ms`));
-    svg.appendChild(svgEl('text', { x: 640 - padR, y: 228, fill: muted, 'font-size': 11, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono, monospace' }, `${domMax.toFixed(1)} ms`));
+    svg.appendChild(svgEl('text', { x: vbW - padR, y: 228, fill: muted, 'font-size': 11, 'text-anchor': 'end', 'font-family': 'IBM Plex Mono, monospace' }, `${domMax.toFixed(1)} ms`));
   }
 
   /* ------------------------------------------------------------------------
@@ -1441,6 +1462,15 @@
       if (!document.hidden && performance.now() - state.syncedAtPerf > RESYNC_INTERVAL_MS) {
         runSyncBurst();
       }
+    });
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        renderEnvelope();
+        renderMarzulloPlot();
+      }, 120);
     });
   }
 
