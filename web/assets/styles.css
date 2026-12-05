@@ -1608,53 +1608,227 @@ html[data-theme="dark"] .doc-links a {
 
 @media (max-width: 680px) {
   .topbar-inner {
-    padding: 12px 16px;
+    padding: 10px 14px;
     flex-wrap: wrap;
-    gap: 10px 12px;
+    gap: 8px 10px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 0.975rem;
+    flex-shrink: 0;
+  }
+  .brand-emblem {
+    width: 24px;
+    height: 24px;
+  }
+  .topbar-actions {
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .seg-btn {
+    padding: 4px 9px;
+    font-size: 0.78rem;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar-actions .primary-pill {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    gap: 5px;
   }
   .topnav {
     order: 3;
     width: 100%;
-    gap: 18px;
+    justify-content: space-between;
+    gap: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--border-hairline);
-    overflow-x: auto;
+  }
+  .topnav a {
+    font-size: 0.8125rem;
   }
   .page {
-    padding: 12px 16px 64px;
-    gap: 40px;
+    padding: 12px 14px 56px;
+    gap: 36px;
   }
   .clock-stage {
-    padding: 20px 20px 0;
-    border-radius: 26px;
+    padding: 18px 16px 0;
+    gap: 16px;
+    border-radius: 24px;
   }
-  .energy-spectrum-bar {
-    margin: 0 -20px -22px;
+  .energy-horizon {
+    height: 46%;
+    opacity: 0.62;
+  }
+  html[data-theme="dark"] .energy-horizon {
+    height: 52%;
+    opacity: 0.88;
+  }
+  .clock-stage-top {
+    gap: 10px;
+  }
+  .tz-control {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tz-select {
+    padding: 6px 28px 6px 12px;
+    font-size: 0.8125rem;
+  }
+  .clock-date {
+    font-size: 0.8125rem;
+    color: var(--ink-primary);
+    opacity: 0.76;
   }
   .copy-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 6px;
   }
   .copy-bar .pill-btn {
-    padding: 6px 10px;
-    font-size: 0.75rem;
+    padding: 7px 6px;
+    font-size: 0.72rem;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .assurance-strip {
-    margin: 0 -20px;
-    padding: 16px 20px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .surface {
-    padding: 20px;
-    border-radius: 22px;
+  .clock-readout {
+    padding: 10px 0 12px;
   }
   .clock-hms {
-    font-size: clamp(2.6rem, 13.5vw, 4rem);
+    font-size: clamp(2.55rem, 12.6vw, 3.6rem);
   }
   .clock-ms {
-    font-size: clamp(1.25rem, 6vw, 2rem);
+    font-size: clamp(1.2rem, 5.6vw, 1.75rem);
+  }
+  .energy-spectrum-bar {
+    margin: 0 -16px -16px;
+  }
+  .assurance-strip {
+    margin: 0 -16px;
+    padding: 14px 16px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+  }
+  .metric-value,
+  .metric-value.mono-tight,
+  #metric-engine {
+    font-size: 0.9rem;
+  }
+  .surface {
+    padding: 18px 16px;
+    border-radius: 22px;
   }
   .envelope-readouts {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .causality-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .causality-controls .segmented {
+    align-self: flex-start;
+  }
+  .input-group {
+    flex: none;
+    width: 100%;
+  }
+  .mono-input {
+    font-size: 0.8125rem;
+    padding: 9px 12px;
+  }
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .preset-row .pill-btn {
+    padding: 7px 2px;
+    font-size: 0.72rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .eval-pane {
+    margin: 0;
+    padding: 12px;
+  }
+  .world-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .world-tile {
+    padding: 14px;
+    gap: 5px;
+    border-radius: 20px;
+  }
+  .world-city {
+    font-size: 0.875rem;
+  }
+  .world-time {
+    font-size: 1.25rem;
+  }
+  .world-tz,
+  .world-date {
+    font-size: 0.75rem;
+  }
+  .meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 0;
+  }
+  .meta-row dd {
+    text-align: left;
+    width: 100%;
+    white-space: normal;
+    word-break: break-all;
+  }
+  .code-row pre {
+    padding: 11px 12px;
+    font-size: 0.78rem;
+  }
+  .wasm-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .wasm-sha-text {
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 390px) {
+  .topbar-inner {
+    padding: 10px 12px;
+  }
+  .brand-wordmark {
+    font-size: 0.9375rem;
+  }
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+  .topbar-actions .primary-pill {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .copy-bar .pill-btn {
+    font-size: 0.65rem;
+    padding: 7px 3px;
+    letter-spacing: -0.015em;
   }
 }
